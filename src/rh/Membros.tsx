@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { EllipsisVerticalIcon, EyeIcon, PlusIcon, SearchIcon, UserMinusIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { alterarPerfil, cadastrarMembro, desativarMembro, listarMembros, listarSetores } from '@/compartilhado/api/membros'
+import { cadastrarMembro, desativarMembro, listarMembros, listarSetores, setorDaDiretoria } from '@/compartilhado/api/membros'
 import { situacaoDosSetores } from '@/compartilhado/api/diretorias'
 import { hoje } from '@/compartilhado/datas'
-import { corrigeRegistros, juntarSetores, NOME_PERFIL } from '@/compartilhado/perfis'
+import { corrigeRegistros, ehDiretor, juntarSetores, NOME_PERFIL } from '@/compartilhado/perfis'
 import type { Membro, Perfil, SituacaoSetor } from '@/compartilhado/tipos'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
 import { ConfirmDialog } from '@/compartilhado/ui/ConfirmDialog'
@@ -40,11 +40,13 @@ function CadastroMembro({
   aberto,
   onAbertoChange,
   setores,
+  setorDiretoria,
   onCadastrado,
 }: {
   aberto: boolean
   onAbertoChange: (a: boolean) => void
   setores: string[]
+  setorDiretoria: string | null
   onCadastrado: () => void
 }) {
   const [nome, setNome] = useState('')
@@ -53,6 +55,8 @@ function CadastroMembro({
   const [perfil, setPerfil] = useState<Perfil>('membro')
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  // O setor Diretoria só aparece para diretores e o presidente.
+  const opcoes = setorDiretoria && ehDiretor(perfil) ? [...setores, setorDiretoria] : setores
 
   useEffect(() => {
     if (aberto) {
@@ -72,8 +76,7 @@ function CadastroMembro({
     setEnviando(true)
     setErro(null)
     try {
-      const novo = await cadastrarMembro({ nome, email, setor, dataEntrada: hoje() })
-      if (perfil !== 'membro') await alterarPerfil(novo.id, perfil)
+      await cadastrarMembro({ nome, email, setor, perfil, dataEntrada: hoje() })
       toast.success('Membro cadastrado', { description: 'A meta dele começa a valer na semana que vem.' })
       onCadastrado()
       onAbertoChange(false)
@@ -109,7 +112,7 @@ function CadastroMembro({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {setores.map((s) => (
+                    {opcoes.map((s) => (
                       <SelectItem key={s} value={s}>
                         {s}
                       </SelectItem>
@@ -120,7 +123,14 @@ function CadastroMembro({
             </Field>
             <Field>
               <FieldLabel>Perfil</FieldLabel>
-              <Select value={perfil} onValueChange={(v) => setPerfil(v as Perfil)}>
+              <Select
+                value={perfil}
+                onValueChange={(v) => {
+                  setPerfil(v as Perfil)
+                  // Virou membro ou rh com a Diretoria escolhida: escolher de novo.
+                  if (setor === setorDiretoria && !ehDiretor(v as Perfil)) setSetor('')
+                }}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -175,7 +185,11 @@ function Membros() {
   const [params] = useSearchParams()
   const busca = useRef<HTMLInputElement>(null)
   const [versao, setVersao] = useState(0)
-  const carga = useCarregar(() => Promise.all([listarMembros(), listarSetores(), veDiretorias ? situacaoDosSetores() : Promise.resolve([])]), [versao])
+  const carga = useCarregar(
+    () => Promise.all([listarMembros(), listarSetores(), veDiretorias ? situacaoDosSetores() : Promise.resolve([]), setorDaDiretoria()]),
+    [versao],
+  )
+  const setorDiretoria = carga.atual?.[3] ?? null
   const [texto, setTexto] = useState('')
   const [setor, setSetor] = useState('todos')
   const [status, setStatus] = useState('ativos')
@@ -201,7 +215,7 @@ function Membros() {
           <SelectContent>
             <SelectGroup>
               <SelectItem value="todos">Todos os setores</SelectItem>
-              {(carga.atual?.[1] ?? []).map((s) => (
+              {[...(carga.atual?.[1] ?? []), ...(setorDiretoria ? [setorDiretoria] : [])].map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -328,6 +342,7 @@ function Membros() {
         aberto={cadastroAberto}
         onAbertoChange={setCadastroAberto}
         setores={carga.atual?.[1] ?? []}
+        setorDiretoria={setorDiretoria}
         onCadastrado={() => setVersao((v) => v + 1)}
       />
 

@@ -53,6 +53,7 @@ export interface NovoMembro {
   email: string
   setor: string
   dataEntrada: string
+  perfil?: Perfil // padrão: membro. Diretor ou presidente pode ir direto para o setor Diretoria
 }
 
 export interface ResumoMembroSemana {

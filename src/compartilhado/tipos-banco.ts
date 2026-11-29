@@ -465,6 +465,7 @@ export type Database = {
         Row: {
           ativo: boolean
           criado_em: string
+          eh_diretoria: boolean
           eh_rh: boolean
           id: string
           nome: string
@@ -472,6 +473,7 @@ export type Database = {
         Insert: {
           ativo?: boolean
           criado_em?: string
+          eh_diretoria?: boolean
           eh_rh?: boolean
           id?: string
           nome: string
@@ -479,6 +481,7 @@ export type Database = {
         Update: {
           ativo?: boolean
           criado_em?: string
+          eh_diretoria?: boolean
           eh_rh?: boolean
           id?: string
           nome?: string

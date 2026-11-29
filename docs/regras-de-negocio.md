@@ -4,7 +4,7 @@ Fonte única das regras do sistema. Código, banco e telas seguem este documento
 
 Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com **[FASE 2]** são regras decididas, mas que só serão implementadas depois do piloto (ver seção 14).
 
-Última revisão: 29/11/2026 (líder do projeto: limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
+Última revisão: 29/11/2026 (líder do projeto: setor Diretoria, seção 6; limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
 
 ## 1. Meta semanal
 
@@ -108,6 +108,7 @@ Definido com a diretora de RH em 07/11/2026.
 - Setores iniciais: **Projetos, Comercial, RH, Marketing, Gestão e Qualidade** (tabela editável pelo diretor do RH e pelo presidente, como no protótipo; confirmado em 09/11/2026).
 - Cada membro pertence a **um setor**. Mudanças de setor ficam em histórico.
 - Diretores e o presidente podem **dirigir vários setores** (seção 5), mas, como todo membro, **pertencem a um só**. Decidido pelo líder do projeto em 26/11/2026.
+- **Setor Diretoria:** o presidente e os diretores que só ocupam cargos (por exemplo, quem acumula diretorias vagas) pertencem ao setor **Diretoria**. Só os perfis `diretor_setor`, `diretor_rh` e `presidente` ficam nele. **Ninguém dirige** a Diretoria (ela nunca aparece como vaga) e ela fica **fora do ranking dos setores, dos gráficos e dos filtros por setor**. O cargo continua vindo do perfil e das diretorias: presidência e diretoria são cargos diferentes, e a pessoa aparece como, por exemplo, "Presidente · diretora do RH, Marketing e Gestão e Qualidade". Para rebaixar alguém que está na Diretoria a `membro` ou `rh`, muda-se o setor antes. Decidido pelo líder do projeto em 29/11/2026.
 - **Membro novo:** a meta começa a valer na **semana seguinte** ao cadastro.
 - **Membro desativado** (saiu da EJUVV):
   - não consegue mais entrar no sistema;

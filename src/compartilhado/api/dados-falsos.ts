@@ -94,6 +94,8 @@ export function membroLogado(): Membro {
 // ---------- Dados ----------
 
 export const setores: string[] = ['Projetos', 'Comercial', 'RH', 'Marketing', 'Gestão e Qualidade']
+// Onde ficam o presidente e os diretores (fora do ranking; ninguém dirige). Não entra em setores.
+export const SETOR_DIRETORIA = 'Diretoria'
 
 const segundaAtual = semanaAtual()
 
