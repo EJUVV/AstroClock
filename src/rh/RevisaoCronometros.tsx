@@ -53,7 +53,7 @@ function RevisaoCronometros() {
                     <CardContent className="flex flex-col gap-4">
                       {/* flex-wrap: no celular, o selo desce para a linha de baixo em vez de espremer o nome. */}
                       <div className="flex flex-wrap items-start gap-3">
-                        <AvatarMembro nome={membro?.nome ?? '?'} className="size-11" />
+                        <AvatarMembro nome={membro?.nome ?? '?'} membroId={membro?.id} className="size-11" />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{membro?.nome}</p>
                           {membro && <EtiquetaSetor setor={membro.setor} className="max-w-full text-xs text-muted-foreground" />}

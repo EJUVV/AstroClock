@@ -31,7 +31,7 @@ export function ListaPodio({ linhas, destaqueId }: { linhas: LinhaPodio[]; desta
           >
             {l.posicao}º
           </span>
-          <AvatarMembro nome={l.nome} className="size-8" />
+          <AvatarMembro nome={l.nome} membroId={l.membroId} className="size-8" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">
               {l.nome}

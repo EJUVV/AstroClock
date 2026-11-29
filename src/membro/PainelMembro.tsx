@@ -46,8 +46,8 @@ function PainelMembroDesktop({ primeiroNome, ehRH }: { primeiroNome: string; ehR
 }
 
 // Celular: cabeçalho simples e barra inferior flutuante.
-function PainelMembroCelular({ nome, email, primeiroNome, ehRH }: { nome: string; email: string; primeiroNome: string; ehRH: boolean }) {
-  const foto = useMinhaFoto(email)
+function PainelMembroCelular({ nome, id, primeiroNome, ehRH }: { nome: string; id: string; primeiroNome: string; ehRH: boolean }) {
+  const foto = useMinhaFoto(id)
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-xl flex-col px-4 pt-4 pb-32 md:max-w-3xl md:px-6">
       <header className="flex items-center gap-3 pb-5">
@@ -102,7 +102,7 @@ function PainelMembro() {
       {ehDesktop ? (
         <PainelMembroDesktop primeiroNome={primeiroNome} ehRH={ehRH} />
       ) : (
-        <PainelMembroCelular nome={eu.nome} email={eu.email} primeiroNome={primeiroNome} ehRH={ehRH} />
+        <PainelMembroCelular nome={eu.nome} id={eu.id} primeiroNome={primeiroNome} ehRH={ehRH} />
       )}
     </ProvedorPresenca>
   )

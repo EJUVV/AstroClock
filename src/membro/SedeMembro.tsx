@@ -69,7 +69,7 @@ function SedeMembro() {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center -space-x-3">
                   {lista.slice(0, 7).map((p) => (
-                    <AvatarMembro key={p.membroId} nome={p.nome} className="size-11 ring-3 ring-card" />
+                    <AvatarMembro key={p.membroId} nome={p.nome} membroId={p.membroId} className="size-11 ring-3 ring-card" />
                   ))}
                   {lista.length > 7 && (
                     <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground ring-3 ring-card">
@@ -80,7 +80,7 @@ function SedeMembro() {
                 <ul className="flex flex-col divide-y">
                   {lista.map((p) => (
                     <li key={p.membroId} className="flex items-center gap-3 py-3">
-                      <AvatarMembro nome={p.nome} />
+                      <AvatarMembro nome={p.nome} membroId={p.membroId} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{p.nome}</p>
                         <EtiquetaSetor setor={p.setor} className="max-w-full text-xs text-muted-foreground" />

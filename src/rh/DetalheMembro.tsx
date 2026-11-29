@@ -87,7 +87,7 @@ function DetalheMembro() {
           m && (
             <Card>
               <CardContent className="flex flex-wrap items-center gap-4">
-                <AvatarMembro nome={m.nome} className="size-16 text-lg" />
+                <AvatarMembro nome={m.nome} membroId={m.id} className="size-16 text-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xl font-bold">{m.nome}</p>
                   <p className="flex items-center gap-1.5 text-sm text-muted-foreground">

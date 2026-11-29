@@ -335,7 +335,7 @@ function VisaoGeral() {
                           l.semanasSeguidas >= 2 && 'border-perigo/40 bg-perigo-fundo/50',
                         )}
                       >
-                        <AvatarMembro nome={l.membro.nome} />
+                        <AvatarMembro nome={l.membro.nome} membroId={l.membro.id} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold">{l.membro.nome}</p>
                           <p className="text-xs text-muted-foreground">
@@ -368,7 +368,7 @@ function VisaoGeral() {
                       >
                         <TableCell>
                           <span className="flex items-center gap-3">
-                            <AvatarMembro nome={l.membro.nome} className="size-9" />
+                            <AvatarMembro nome={l.membro.nome} membroId={l.membro.id} className="size-9" />
                             <span className="font-semibold">{l.membro.nome}</span>
                           </span>
                         </TableCell>

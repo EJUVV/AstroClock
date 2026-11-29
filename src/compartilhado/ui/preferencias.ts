@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { minhaFotoDoGoogle } from '@/compartilhado/api/auth'
+import { useFotoDoMembro } from '@/compartilhado/ui/fotos'
 
-// Preferências da pessoa guardadas neste aparelho (localStorage). Quando o banco tiver
-// um lugar para foto de perfil, a foto escolhida passa a ser enviada para lá.
+// Preferências da pessoa guardadas neste aparelho (localStorage), e a foto de perfil (no banco).
 const EVENTO = 'preferencias-mudou'
 
 function ler(chave: string): string | null {
@@ -36,15 +36,11 @@ function assinar(aviso: () => void) {
 }
 
 // ---- Foto de perfil ----
-// Por padrão, a foto da conta Google (regras-de-negocio.md, seção dos selos). A pessoa pode
-// escolher outra nas Configurações; essa fica só neste aparelho.
+// Por padrão, a foto da conta Google (regras-de-negocio.md, seção dos selos). A pessoa pode escolher
+// outra nas Configurações: ela fica no banco e todos veem (G14; ver ui/fotos.ts e api/fotos.ts).
 
-// A foto que a pessoa escolheu neste aparelho (null = usa a do Google).
-export function useFotoEscolhida(email: string): string | null {
-  return useSyncExternalStore(assinar, () => ler(`fotoPerfil:${email}`), () => null)
-}
-
-// Lida uma vez por carregamento da página: não muda enquanto a pessoa está logada.
+// Lida uma vez por carregamento da página: não muda enquanto a pessoa está logada. Serve de reserva
+// enquanto as fotos de todos ainda não chegaram.
 let fotoDoGoogle: Promise<string | null> | null = null
 
 export function useFotoDoGoogle(): string | null {
@@ -60,39 +56,18 @@ export function useFotoDoGoogle(): string | null {
   return foto
 }
 
-// A foto que aparece no avatar: a escolhida, senão a do Google, senão null (iniciais).
-export function useMinhaFoto(email: string): string | null {
-  const escolhida = useFotoEscolhida(email)
+// A foto que aparece no meu avatar: a do banco (escolhida ou do Google), senão a do Google desta sessão.
+export function useMinhaFoto(membroId: string): string | null {
+  const doBanco = useFotoDoMembro(membroId)
   const doGoogle = useFotoDoGoogle()
-  return escolhida ?? doGoogle
+  return doBanco?.url ?? doGoogle
 }
 
-// null volta para a foto do Google. Devolve false se não deu para gravar neste aparelho.
-export function salvarFoto(email: string, foto: string | null): boolean {
-  return gravar(`fotoPerfil:${email}`, foto)
-}
-
-// Corta a imagem em quadrado e reduz para 256 px: a foto do celular tem vários MB e não cabe no localStorage.
-export function reduzirImagem(arquivo: File): Promise<string> {
-  return new Promise((resolver, rejeitar) => {
-    const url = URL.createObjectURL(arquivo)
-    const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      const lado = Math.min(img.width, img.height)
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 256
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return rejeitar(new Error('Não foi possível processar a imagem.'))
-      ctx.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 256, 256)
-      resolver(canvas.toDataURL('image/jpeg', 0.85))
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
-      rejeitar(new Error('Esse arquivo não parece ser uma imagem válida.'))
-    }
-    img.src = url
-  })
+// A foto escolhida antes da G14 ficava só neste navegador: descartada (decisão do Victor em 29/11).
+try {
+  for (const chave of Object.keys(localStorage)) if (chave.startsWith('fotoPerfil:')) localStorage.removeItem(chave)
+} catch {
+  // sem acesso ao localStorage: nada a limpar
 }
 
 // ---- Fundo animado de estrelas ----

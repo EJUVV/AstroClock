@@ -134,7 +134,7 @@ function Ranking() {
                               </TableCell>
                               <TableCell>
                                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-normal">
-                                  <AvatarMembro nome={l.membro.nome} className="size-8 max-sm:hidden" />
+                                  <AvatarMembro nome={l.membro.nome} membroId={l.membro.id} className="size-8 max-sm:hidden" />
                                   <span className="font-semibold">{l.membro.nome}</span>
                                   {/* No celular, só "dispensada": o selo inteiro não quebra linha e empurrava a tabela para os lados. */}
                                   {l.dispensado && (

@@ -172,7 +172,7 @@ function CartaoSede({ comBotao = true }: { comBotao?: boolean }) {
             <div className="flex flex-wrap items-center gap-3">
               {lista.slice(0, 6).map((p) => (
                 <div key={p.membroId} className="flex w-14 shrink-0 flex-col items-center gap-1">
-                  <AvatarMembro nome={p.nome} className="size-12" />
+                  <AvatarMembro nome={p.nome} membroId={p.membroId} className="size-12" />
                   <span className="w-full truncate text-center text-[11px] text-muted-foreground">{p.nome.split(' ')[0]}</span>
                 </div>
               ))}
