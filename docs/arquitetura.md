@@ -81,7 +81,7 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 | Tabela | Colunas principais | Membro vê | RH vê |
 | --- | --- | --- | --- |
 | `membros` | `id`, `nome`, `email` (único, @ejuvv.com), `perfil` (`membro`/`rh`/`diretor_rh`/`diretor_setor`/`presidente`), `setor_id`, `ativo`, `data_entrada` | Só a própria linha | Todas (quem dirige setores sem ver tudo, só as dos setores que dirige) |
-| `setores` | `id`, `nome`, `ativo`, `eh_rh` (boolean, padrão `false`, no máximo um `true`: marca o setor RH sem depender do nome) | Todos | Todos (RH edita) |
+| `setores` | `id`, `nome`, `ativo`, `eh_rh` (boolean, padrão `false`, no máximo um `true`: marca o setor RH sem depender do nome), `eh_diretoria` (boolean, padrão `false`, no máximo um `true`: o setor Diretoria, só de diretores e do presidente, sem diretor e fora do ranking; criado pela migração `setor_diretoria`, 29/11) | Todos | Todos (RH edita) |
 | `registros` | `id`, `membro_id`, `inicio`, `fim` (null = cronômetro ativo), `local` (`sede`/`online`), `descricao`, `origem` (`manual`/`cronometro`), `cancelado`, `precisa_revisao`, `criado_em`, `atualizado_em` | Só os próprios | Todos (quem dirige setores sem ver tudo, só os dos setores que dirige) |
 | `metas` | `id`, `horas_total`, `horas_sede` (pode ser 0), `vigente_desde` (segunda-feira escolhida pelo diretor, sempre futura), `alterado_por` | Todas | Todas (só `diretor_rh` cria) |
 | `requerimentos` | `id`, `membro_id`, `tipo` (`so_remoto`/`ausencia_total`), `data_inicio`, `data_fim`, `motivo`, `situacao` (`pendente`/`aprovado`/`reprovado`), `anexo_caminho`, `anexo_nome`, `motivo_resposta`, `criado_em`, `respondido_por`, `respondido_em` | Os próprios (e cria) | `rh`, `diretor_rh` e `presidente` veem todos; só `diretor_rh` responde. O `diretor_setor` não vê |
@@ -345,10 +345,11 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `ranking.ts` | `podioDoMes(mes: string)` | `PodioDoMes` | Guilherme | Ranking com pódio (24/11) |
 | `ranking.ts` | `rankingDosSetores(mes: string)` | `LinhaRankingSetor[]` | Guilherme, Johannes | Ranking com pódio (24/11) |
 | `membros.ts` | `listarMembros()` | `Membro[]` | Johannes | Semana 2 |
-| `membros.ts` | `cadastrarMembro(dados: NovoMembro)` | `Membro` | Johannes | Semana 2 |
+| `membros.ts` | `cadastrarMembro(dados: NovoMembro)` | `Membro` | Johannes | Semana 2. Desde 29/11, `NovoMembro.perfil` (opcional, padrão `membro`) vai no próprio cadastro: o setor Diretoria só aceita diretores e o presidente |
 | `membros.ts` | `desativarMembro(id: string)` | `void` | Johannes | Semana 2 |
 | `membros.ts` | `alterarPerfil(id: string, perfil: Perfil)` | `void` | Johannes | Semana 2 |
-| `membros.ts` | `listarSetores()` | `string[]` | Johannes | Semana 2 |
+| `membros.ts` | `listarSetores()` | `string[]` | Johannes | Semana 2. Sem o setor Diretoria (29/11) |
+| `membros.ts` | `setorDaDiretoria()` | `string` ou `null` | Johannes | Novo em 29/11: o nome do setor Diretoria, para o cadastro de diretores e o filtro da lista de membros |
 | `membros.ts` | `alterarSetor(id: string, setor: string)` | `void` | Johannes | Semana 2 |
 | `rh.ts` | `registrarDispensa(dados: NovaDispensa)` | `void` | — | **Sai do contrato** (09/11/2026): o RH não dispensa direto, o caminho é o requerimento. A tabela `dispensas` do `horas-dev` também sai |
 | `rh.ts` | `metasAtuais()` | `Metas` | Johannes, Guilherme | Semana 2 |

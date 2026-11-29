@@ -33,6 +33,16 @@ function erroDeMembro(e: PostgrestError): Error {
   return erroDoBanco(e)
 }
 
+// A EJ tem um único diretor do RH e um único presidente.
+async function conferirPerfilUnico(perfil: Perfil, outroQue?: string): Promise<void> {
+  if (perfil !== 'diretor_rh' && perfil !== 'presidente') return
+  let consulta = supabase.from('membros').select('id', { count: 'exact', head: true }).eq('perfil', perfil).eq('ativo', true)
+  if (outroQue) consulta = consulta.neq('id', outroQue)
+  const { count, error } = await consulta
+  if (error) throw erroDoBanco(error)
+  if (count) throw new Error(perfil === 'presidente' ? 'A EJ já tem um presidente' : 'A EJ já tem um diretor do RH')
+}
+
 async function idDoSetor(nome: string): Promise<string> {
   const { data, error } = await supabase.from('setores').select('id').eq('nome', nome).eq('ativo', true).maybeSingle()
   if (error) throw erroDoBanco(error)
@@ -59,9 +69,12 @@ export async function cadastrarMembro(dados: NovoMembro): Promise<Membro> {
   const email = dados.email.trim().toLowerCase()
   if (!nome) throw new Error('O nome é obrigatório')
   if (!email.endsWith('@ejuvv.com')) throw new Error('O e-mail precisa ser @ejuvv.com')
+  const perfil = dados.perfil ?? 'membro'
+  await conferirPerfilUnico(perfil)
+  // O perfil vai no cadastro: o setor Diretoria só aceita diretores e o presidente.
   const { data, error } = await supabase
     .from('membros')
-    .insert({ nome, email, perfil: 'membro', setor_id: await idDoSetor(dados.setor), data_entrada: dados.dataEntrada })
+    .insert({ nome, email, perfil, setor_id: await idDoSetor(dados.setor), data_entrada: dados.dataEntrada })
     .select(COLUNAS)
     .single()
   if (error) throw erroDeMembro(error)
@@ -77,27 +90,26 @@ export async function desativarMembro(id: string): Promise<void> {
 
 export async function alterarPerfil(id: string, perfil: Perfil): Promise<void> {
   if (loginFalso) return falso.alterarPerfil(id, perfil)
-  // A EJ tem um único diretor do RH e um único presidente (o banco não confere isso).
-  if (perfil === 'diretor_rh' || perfil === 'presidente') {
-    const { count, error } = await supabase
-      .from('membros')
-      .select('id', { count: 'exact', head: true })
-      .eq('perfil', perfil)
-      .eq('ativo', true)
-      .neq('id', id)
-    if (error) throw erroDoBanco(error)
-    if (count) throw new Error(perfil === 'presidente' ? 'A EJ já tem um presidente' : 'A EJ já tem um diretor do RH')
-  }
+  await conferirPerfilUnico(perfil, id)
   const { data, error } = await supabase.from('membros').update({ perfil }).eq('id', id).select('id')
   if (error) throw erroDeMembro(error)
   exigirAlterado(data, 'alterar o perfil')
 }
 
+// Setores de quem tem meta (filtros, ranking e cadastro de membro). Sem o setor Diretoria.
 export async function listarSetores(): Promise<string[]> {
   if (loginFalso) return falso.listarSetores()
-  const { data, error } = await supabase.from('setores').select('nome').eq('ativo', true).order('nome')
+  const { data, error } = await supabase.from('setores').select('nome').eq('ativo', true).eq('eh_diretoria', false).order('nome')
   if (error) throw erroDoBanco(error)
   return data.map((s) => s.nome)
+}
+
+// Nome do setor Diretoria (onde ficam o presidente e os diretores), ou null se não existir.
+export async function setorDaDiretoria(): Promise<string | null> {
+  if (loginFalso) return falso.setorDaDiretoria()
+  const { data, error } = await supabase.from('setores').select('nome').eq('ativo', true).eq('eh_diretoria', true).maybeSingle()
+  if (error) throw erroDoBanco(error)
+  return data?.nome ?? null
 }
 
 // O banco grava a mudança em historico_setor sozinho.
