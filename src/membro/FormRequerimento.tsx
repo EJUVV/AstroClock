@@ -3,6 +3,7 @@ import type { DateRange } from 'react-day-picker'
 import { ptBR } from 'react-day-picker/locale'
 import { HouseIcon, PaperclipIcon, PlaneIcon, XIcon } from 'lucide-react'
 import { rotuloSemana, segundaDaSemana, somarDias } from '@/compartilhado/datas'
+import { DIAS_PARA_FRENTE, DIAS_PARA_TRAS, erroNasDatasDoRequerimento, limitesDoRequerimento } from '@/compartilhado/regras-requerimento'
 import type { NovoRequerimento, TipoRequerimento } from '@/compartilhado/tipos'
 import { BottomSheet } from '@/compartilhado/ui/BottomSheet'
 import { Button } from '@/compartilhado/ui/shadcn/button'
@@ -51,6 +52,10 @@ export function FormRequerimento({
   const [erros, setErros] = useState<{ datas?: string; tipo?: string; motivo?: string; geral?: string }>({})
   const [enviando, setEnviando] = useState(false)
 
+  // Limite de datas (seção 7): o calendário nem deixa escolher fora dele.
+  const { primeiro, ultimo } = limitesDoRequerimento()
+  const limites = { primeiro: paraData(primeiro), ultimo: paraData(ultimo) }
+
   // O requerimento vale para a semana inteira, mesmo pegando só parte dela.
   const semanas = useMemo(() => {
     if (!periodo?.from) return []
@@ -77,6 +82,10 @@ export function FormRequerimento({
   async function enviar() {
     const novos: typeof erros = {}
     if (!periodo?.from) novos.datas = 'Escolha as datas no calendário'
+    else {
+      const erroNasDatas = erroNasDatasDoRequerimento(paraISO(periodo.from), paraISO(periodo.to ?? periodo.from))
+      if (erroNasDatas) novos.datas = erroNasDatas
+    }
     if (!tipo) novos.tipo = 'Escolha o tipo'
     if (!motivo.trim()) novos.motivo = 'O motivo é obrigatório'
     setErros(novos)
@@ -131,6 +140,9 @@ export function FormRequerimento({
                 setPeriodo(p)
                 setErros((e) => ({ ...e, datas: undefined }))
               }}
+              disabled={[{ before: limites.primeiro }, { after: limites.ultimo }]}
+              startMonth={limites.primeiro}
+              endMonth={limites.ultimo}
               modifiers={{ afetada: diasAfetados }}
               modifiersClassNames={{ afetada: 'bg-secondary/70 text-secondary-foreground' }}
               className="[--cell-size:--spacing(10)]"
@@ -144,7 +156,10 @@ export function FormRequerimento({
               {semanas.map(rotuloSemana).join(', ')}.
             </FieldDescription>
           ) : (
-            <FieldDescription>Pode cobrir várias semanas. Cada semana tocada vale inteira.</FieldDescription>
+            <FieldDescription>
+              Pode cobrir várias semanas. Cada semana tocada vale inteira. O início pode ser até {DIAS_PARA_TRAS} dias atrás
+              e o fim até {DIAS_PARA_FRENTE} dias à frente.
+            </FieldDescription>
           )}
         </Field>
 

@@ -2,7 +2,7 @@
 -- AstroClock · teste dos requerimentos de ausência (seção 7 do
 -- regras-de-negocio.md; migração requerimentos)
 -- =============================================================================
--- Rode DEPOIS da migração requerimentos, no SQL Editor ou pelo CLI
+-- Rode DEPOIS das migrações requerimentos e requerimento_limites, no SQL Editor ou pelo CLI
 -- (npx supabase db query --linked -f supabase/testes/teste-requerimentos.sql).
 -- Cria dados de teste (prefixo zz), confere pelos dois lados e desfaz tudo no
 -- final: não suja o banco. Terminou com "OK: requerimentos passou" = passou.
@@ -34,6 +34,7 @@ declare
   p_beto1  constant text := 'f1000000-0000-4000-8000-0000000000a2/f1000000-0000-4000-8000-00000000f003.jpg';
   p_beto40 constant text := 'f1000000-0000-4000-8000-0000000000a2/f1000000-0000-4000-8000-00000000f004.pdf';
   p_beto10 constant text := 'f1000000-0000-4000-8000-0000000000a2/f1000000-0000-4000-8000-00000000f005.pdf';
+  v_hoje   constant date := (now() at time zone 'America/Sao_Paulo')::date;   -- pedidos pelo site: datas perto de hoje
   v_setor_rh uuid;
   r_ana1   uuid;   -- Ana, pendente com anexo (Dani aprova)
   r_ana2   uuid;   -- Ana, pendente sem anexo (Dani reprova)
@@ -80,11 +81,11 @@ begin
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.req.ana@ejuvv.com"}', true);
 
   insert into public.requerimentos (membro_id, tipo, data_inicio, data_fim, motivo, anexo_caminho, anexo_nome)
-    values (c_ana, 'ausencia_total', '2026-12-02', '2026-12-04', 'Consulta médica', p_ana1, 'atestado.pdf')
+    values (c_ana, 'ausencia_total', v_hoje + 3, v_hoje + 5, 'Consulta médica', p_ana1, 'atestado.pdf')
     returning id into r_ana1;
   -- sem membro_id: o banco preenche com quem está logado
   insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
-    values ('so_remoto', '2026-12-09', '2026-12-09', 'Viagem')
+    values ('so_remoto', v_hoje + 10, v_hoje + 10, 'Viagem')
     returning id into r_ana2;
 
   select * into v_req from public.requerimentos r where r.id = r_ana1;
@@ -94,7 +95,7 @@ begin
 
   begin
     insert into public.requerimentos (membro_id, tipo, data_inicio, data_fim, motivo)
-      values (c_beto, 'ausencia_total', '2026-12-02', '2026-12-04', 'Pelo Beto');
+      values (c_beto, 'ausencia_total', v_hoje + 3, v_hoje + 5, 'Pelo Beto');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -103,7 +104,7 @@ begin
 
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo, situacao)
-      values ('ausencia_total', '2026-12-02', '2026-12-04', 'Já aprovado', 'aprovado');
+      values ('ausencia_total', v_hoje + 3, v_hoje + 5, 'Já aprovado', 'aprovado');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -112,7 +113,7 @@ begin
 
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo, anexo_caminho, anexo_nome)
-      values ('ausencia_total', '2026-12-02', '2026-12-04', 'Anexo alheio', p_beto1, 'x.jpg');
+      values ('ausencia_total', v_hoje + 3, v_hoje + 5, 'Anexo alheio', p_beto1, 'x.jpg');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -121,7 +122,7 @@ begin
 
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
-      values ('ausencia_total', '2026-12-04', '2026-12-02', 'Datas trocadas');
+      values ('ausencia_total', v_hoje + 5, v_hoje + 3, 'Datas trocadas');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -130,23 +131,51 @@ begin
 
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
-      values ('ausencia_total', '2026-12-02', '2026-12-04', '   ');
+      values ('ausencia_total', v_hoje + 3, v_hoje + 5, '   ');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
   end;
   assert msg like '23514:%', format('Ana: motivo vazio deveria dar erro (%s)', msg);
 
+  -- Limite de datas (29/11): início até 30 dias atrás, fim até 90 dias à frente.
+  begin
+    insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
+      values ('ausencia_total', v_hoje - 31, v_hoje - 29, 'Antigo demais');
+    msg := null;
+  exception when others then
+    msg := sqlstate || ':' || sqlerrm;
+  end;
+  assert msg like 'P0002:%', format('Ana: início 31 dias atrás deveria dar erro P0002 (%s)', msg);
+
+  begin
+    insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
+      values ('ausencia_total', v_hoje + 80, v_hoje + 91, 'Longe demais');
+    msg := null;
+  exception when others then
+    msg := sqlstate || ':' || sqlerrm;
+  end;
+  assert msg like 'P0002:%', format('Ana: fim 91 dias à frente deveria dar erro P0002 (%s)', msg);
+
+  -- Nos limites exatos passa (e é desfeito na hora, para não mudar as contagens abaixo).
+  begin
+    insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
+      values ('so_remoto', v_hoje - 30, v_hoje + 90, 'Nos limites');
+    raise exception 'desfaz' using errcode = 'ZZ998';
+  exception when sqlstate 'ZZ998' then
+    null;
+  end;
+
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.req.beto@ejuvv.com"}', true);
   insert into public.requerimentos (tipo, data_inicio, data_fim, motivo, anexo_caminho, anexo_nome)
-    values ('ausencia_total', '2026-12-14', '2026-12-18', 'Cirurgia', p_beto1, 'laudo.jpg')
+    values ('ausencia_total', v_hoje + 15, v_hoje + 19, 'Cirurgia', p_beto1, 'laudo.jpg')
     returning id into r_beto1;
 
   -- Edu (diretor_setor) e Dani (diretor_rh) não têm meta: não criam.
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.req.edu@ejuvv.com"}', true);
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
-      values ('ausencia_total', '2026-12-02', '2026-12-04', 'Edu');
+      values ('ausencia_total', v_hoje + 3, v_hoje + 5, 'Edu');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -156,7 +185,7 @@ begin
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.req.dani@ejuvv.com"}', true);
   begin
     insert into public.requerimentos (tipo, data_inicio, data_fim, motivo)
-      values ('ausencia_total', '2026-12-02', '2026-12-04', 'Dani');
+      values ('ausencia_total', v_hoje + 3, v_hoje + 5, 'Dani');
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -176,7 +205,7 @@ begin
             p_beto10, 'recente.pdf', 'Sem atestado', c_dani, now() - interval '10 days')
     returning id into r_beto10;
   insert into public.requerimentos (membro_id, tipo, data_inicio, data_fim, motivo)
-    values (c_dani, 'ausencia_total', '2026-12-02', '2026-12-04', 'Pedido da Dani')
+    values (c_dani, 'ausencia_total', v_hoje + 3, v_hoje + 5, 'Pedido da Dani')
     returning id into r_dani;
 
   ---------------------------------------------------------------------------
@@ -454,7 +483,7 @@ begin
   perform public.anexo_apagado(r_ana1);
   select * into v_req from public.requerimentos r where r.id = r_ana1;
   assert v_req.anexo_caminho is null, 'Carla: anexo_apagado deveria limpar o anexo_caminho';
-  assert v_req.anexo_nome = 'atestado.pdf', format('Carla: anexo_apagado deveria manter o anexo_nome (%s)', v_req.anexo_nome);
+  assert v_req.anexo_nome is null, format('Carla: anexo_apagado deveria apagar também o anexo_nome (%s)', v_req.anexo_nome);
   perform public.anexo_apagado(r_ana1);   -- de novo: não muda nada nem dá erro
 
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.req.dani@ejuvv.com"}', true);

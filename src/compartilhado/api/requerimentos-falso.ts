@@ -1,6 +1,7 @@
 // FALSO: versão de demonstração, usada só com VITE_LOGIN_FALSO=true (ver requerimentos.ts)
 import type { NovoRequerimento, Requerimento } from '../tipos.ts'
 import { ehDiretor, veRequerimentos } from '../perfis.ts'
+import { erroNasDatasDoRequerimento } from '../regras-requerimento.ts'
 import { anexos, apagarAnexosVencidos, atraso, copia, membroLogado, perfilEfetivoFalso, requerimentos } from './dados-falsos.ts'
 
 const TIPOS_DE_ANEXO = ['application/pdf', 'image/jpeg', 'image/png']
@@ -17,8 +18,8 @@ export async function enviarRequerimento(dados: NovoRequerimento): Promise<Reque
   if (ehDiretor(eu.perfil)) throw new Error('Diretores não abrem requerimento, porque não têm meta')
   if (!dados.motivo.trim()) throw new Error('O motivo é obrigatório')
   if (dados.motivo.trim().length > 1000) throw new Error('O motivo pode ter no máximo 1000 caracteres')
-  if (!dados.inicio || !dados.fim) throw new Error('Escolha as datas')
-  if (dados.fim < dados.inicio) throw new Error('O fim precisa ser depois do início')
+  const erroNasDatas = erroNasDatasDoRequerimento(dados.inicio, dados.fim)
+  if (erroNasDatas) throw new Error(erroNasDatas)
   if (dados.anexo) validarAnexo(dados.anexo)
   const novo: Requerimento = {
     id: crypto.randomUUID(),
