@@ -4,7 +4,7 @@ Fonte única das regras do sistema. Código, banco e telas seguem este documento
 
 Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com **[FASE 2]** são regras decididas, mas que só serão implementadas depois do piloto (ver seção 14).
 
-Última revisão: 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
+Última revisão: 29/11/2026 (líder do projeto: limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
 
 ## 1. Meta semanal
 
@@ -123,6 +123,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - Só quem tem meta abre requerimento (`membro` e `rh`).
 - O requerimento pode ter um **anexo** (atestado ou comprovante). Só quem enviou, o RH (`rh` e `diretor_rh`) e o `presidente` conseguem abrir o arquivo. O `diretor_setor` não. Como pode conter dado de saúde, o arquivo nunca fica público.
 - Não há prazo de antecedência.
+- **Limite de datas:** o início pode ser **até 30 dias antes** do dia do pedido (atestado que chega depois) e o fim **até 90 dias depois**. Uma ausência maior pede um novo requerimento depois. Decidido pelo líder do projeto em 29/11/2026.
 - **Pode cobrir várias semanas** de uma vez.
 - **Vale para a semana inteira**, mesmo se pegar só parte dela (ex.: de quarta a sexta).
 - Dois tipos:
@@ -133,7 +134,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - **Ninguém aprova o próprio requerimento.** Quem tem perfil `rh` abre requerimento como qualquer membro, e ele é respondido pelo diretor do RH.
 - A **reprovação exige um motivo**, que vai **por e-mail para o membro**.
 - Na **aprovação**, o membro **também é avisado** por e-mail. Respondido pelo líder do projeto em 09/11/2026.
-- **Na aprovação, o anexo é apagado** (pode ter dado de saúde). Na reprovação, ele fica guardado por **um mês** e depois é apagado. Respondido pelo líder do projeto em 09/11/2026.
+- **Na aprovação, o anexo é apagado** (pode ter dado de saúde). Na reprovação, ele fica guardado por **um mês** e depois é apagado. Respondido pelo líder do projeto em 09/11/2026. Quando o arquivo é apagado, **o nome original do arquivo também é apagado** (o nome pode ter dado de saúde); o pedido continua no histórico. Decidido pelo líder do projeto em 29/11/2026.
 - O anexo é **obrigatório em casos de saúde** ou parecidos (atestado, comprovante). O sistema não sabe sozinho o tipo do motivo: o formulário avisa, e o diretor do RH confere antes de aprovar. Respondido pelo líder do projeto em 09/11/2026.
 - O membro continua registrando horas normalmente.
 - A semana com ausência total aprovada **fica fora do cálculo do percentual** e **não conta como descumprimento**.

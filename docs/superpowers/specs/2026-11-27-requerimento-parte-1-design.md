@@ -84,6 +84,12 @@ O requerimento é o primeiro item do P1 do piloto (seção 14 do `regras-de-nego
 - No site, `anexoNome` vem **null quando o arquivo já foi apagado** (`anexo_caminho` vazio), como a demonstração já faz; o tipo `Requerimento` não muda.
 - Os avisos da tela do RH que dizem "o membro vai receber um e-mail" mudam enquanto não houver e-mail (parte 2).
 
+## Decisões do Victor (29/11)
+
+- **Nome do anexo apagado:** apagado junto com o arquivo (`anexo_apagado` limpa `anexo_caminho` e `anexo_nome`). O nome pode ter dado de saúde e o site já não o mostrava depois de apagado.
+- **Limite de datas:** início até 30 dias atrás e fim até 90 dias à frente, no banco (trigger `requerimentos_limite_de_datas`) e no calendário do site.
+- Migração `20261129120000_requerimento_limites`.
+
 ## O que fica para quem constrói
 
 - Nomes de políticas, índices e detalhes de SQL e de Storage, respeitando as regras acima.

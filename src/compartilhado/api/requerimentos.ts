@@ -3,6 +3,7 @@
 // (RLS da tabela e regras do Storage): o membro só os próprios; rh, presidente e quem dirige o RH, todos.
 import type { NovoRequerimento, Requerimento } from '../tipos.ts'
 import type { Database } from '../tipos-banco.ts'
+import { erroNasDatasDoRequerimento } from '../regras-requerimento.ts'
 import { supabase } from '../supabase.ts'
 import { loginFalso } from './auth.ts'
 import { ERRO_CONEXAO, erroDoBanco, meuId } from './banco.ts'
@@ -95,8 +96,8 @@ export async function enviarRequerimento(dados: NovoRequerimento): Promise<Reque
   const motivo = dados.motivo.trim()
   if (!motivo) throw new Error('O motivo é obrigatório')
   if (motivo.length > TAMANHO_MAXIMO_DO_MOTIVO) throw new Error('O motivo pode ter no máximo 1000 caracteres')
-  if (!dados.inicio || !dados.fim) throw new Error('Escolha as datas')
-  if (dados.fim < dados.inicio) throw new Error('O fim precisa ser depois do início')
+  const erroNasDatas = erroNasDatasDoRequerimento(dados.inicio, dados.fim)
+  if (erroNasDatas) throw new Error(erroNasDatas)
   if (dados.anexo) validarAnexo(dados.anexo)
 
   const eu = await meuId()
