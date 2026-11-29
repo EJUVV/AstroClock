@@ -100,6 +100,7 @@ Definido com a diretora de RH em 07/11/2026.
 - Só entra quem está **cadastrado e ativo** na tabela `membros`. Quem não está cadastrado vê "Acesso negado, procure o RH".
 - **Só o diretor do RH altera o perfil** de alguém.
 - **Só o diretor do RH** cadastra membros. Desativar e mudar de setor: `rh` e `diretor_rh`.
+  - **Exceção, só na carga inicial do piloto:** o líder do projeto cadastra de uma vez, direto no banco, os membros da lista do RH (logo depois da B14). Daqui em diante, cadastrar e desativar é com o diretor do RH, pelo site. Decidido pelo líder do projeto em 29/11/2026.
 - O primeiro diretor do RH é cadastrado diretamente no banco pelo líder do projeto: além do cadastro, ele marca o setor RH e registra a diretoria do RH dessa pessoa (sem a diretoria, o perfil `diretor_rh` sozinho não dá os poderes do RH). Passo a passo na B14 (`tarefas-semanas-2-a-4.md`).
 - Quem tem perfil `rh` também registra horas e **está sujeito à meta**. O `diretor_rh` não.
 
