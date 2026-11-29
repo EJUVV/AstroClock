@@ -107,7 +107,7 @@ export function LayoutPainel({
   children: ReactNode
 }) {
   const { eu, cargo, diretorias } = useSessao()
-  const foto = useMinhaFoto(eu.email)
+  const foto = useMinhaFoto(eu.id)
   const location = useLocation()
   const [recolhido, setRecolhido] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)

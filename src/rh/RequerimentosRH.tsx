@@ -53,7 +53,7 @@ function CartaoPendente({
     <Card>
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <AvatarMembro nome={q.nomeMembro} className="size-11" />
+          <AvatarMembro nome={q.nomeMembro} membroId={q.membroId} className="size-11" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{q.nomeMembro}</p>
             <p className="text-xs text-muted-foreground">
@@ -173,7 +173,7 @@ function RequerimentosRH() {
                           <TableRow key={q.id}>
                             <TableCell>
                               <span className="flex items-center gap-3">
-                                <AvatarMembro nome={q.nomeMembro} className="size-8" />
+                                <AvatarMembro nome={q.nomeMembro} membroId={q.membroId} className="size-8" />
                                 <span className="font-semibold">{q.nomeMembro}</span>
                               </span>
                             </TableCell>

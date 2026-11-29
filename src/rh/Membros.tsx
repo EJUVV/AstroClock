@@ -286,7 +286,7 @@ function Membros() {
                       <TableRow key={m.id} className="cursor-pointer" onClick={() => navigate(`/rh/membros/${m.id}`)}>
                         <TableCell className="max-w-0">
                           <span className="flex items-center gap-3">
-                            <AvatarMembro nome={m.nome} className="size-9" />
+                            <AvatarMembro nome={m.nome} membroId={m.id} className="size-9" />
                             <span className="min-w-0">
                               <span className="block truncate font-semibold">{m.nome}</span>
                               <span className="block truncate text-xs text-muted-foreground">{m.email}</span>

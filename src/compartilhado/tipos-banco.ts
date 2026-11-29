@@ -249,6 +249,7 @@ export type Database = {
           criado_em: string
           data_entrada: string
           email: string
+          foto_caminho: string | null
           id: string
           nome: string
           perfil: Database["public"]["Enums"]["perfil"]
@@ -259,6 +260,7 @@ export type Database = {
           criado_em?: string
           data_entrada?: string
           email: string
+          foto_caminho?: string | null
           id?: string
           nome: string
           perfil?: Database["public"]["Enums"]["perfil"]
@@ -269,6 +271,7 @@ export type Database = {
           criado_em?: string
           data_entrada?: string
           email?: string
+          foto_caminho?: string | null
           id?: string
           nome?: string
           perfil?: Database["public"]["Enums"]["perfil"]
@@ -614,6 +617,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      definir_minha_foto: { Args: { p_caminho: string | null }; Returns: string | null }
       desmarcar_na_sede: { Args: never; Returns: undefined }
       dirige_rh: { Args: { p_membro_id: string }; Returns: boolean }
       editar_registro_de_membro: {
@@ -660,6 +664,14 @@ export type Database = {
       encerrar_presencas_de_ontem: { Args: never; Returns: number }
       estou_na_sede: { Args: never; Returns: boolean }
       exigir_rh_com_motivo: { Args: { p_motivo: string }; Returns: undefined }
+      fotos_dos_membros: {
+        Args: { p_ids?: string[] }
+        Returns: {
+          foto_caminho: string | null
+          foto_google: string | null
+          membro_id: string
+        }[]
+      }
       horas_da_semana: {
         Args: { p_membro_id?: string; p_semana: string }
         Returns: {

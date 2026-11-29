@@ -350,6 +350,9 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `membros.ts` | `alterarPerfil(id: string, perfil: Perfil)` | `void` | Johannes | Semana 2 |
 | `membros.ts` | `listarSetores()` | `string[]` | Johannes | Semana 2. Sem o setor Diretoria (29/11) |
 | `membros.ts` | `setorDaDiretoria()` | `string` ou `null` | Johannes | Novo em 29/11: o nome do setor Diretoria, para o cadastro de diretores e o filtro da lista de membros |
+| `fotos.ts` | `fotosDosMembros()` | `Record<string, FotoDoMembro>` (`url`, `escolhida`) | Victor | Novo em 29/11 (G14, com o banco da B16): a foto de cada membro ativo, por id (a escolhida, por link temporário de 1 hora, senão a da conta Google) |
+| `fotos.ts` | `trocarMinhaFoto(arquivo: File)` | `void` | Victor | Novo em 29/11 (G14): reduz para 256 px em JPG, envia ao bucket `fotos` e chama `definir_minha_foto`; apaga a foto antiga |
+| `fotos.ts` | `voltarParaFotoDoGoogle()` | `void` | Victor | Novo em 29/11 (G14) |
 | `membros.ts` | `alterarSetor(id: string, setor: string)` | `void` | Johannes | Semana 2 |
 | `rh.ts` | `registrarDispensa(dados: NovaDispensa)` | `void` | — | **Sai do contrato** (09/11/2026): o RH não dispensa direto, o caminho é o requerimento. A tabela `dispensas` do `horas-dev` também sai |
 | `rh.ts` | `metasAtuais()` | `Metas` | Johannes, Guilherme | Semana 2 |
