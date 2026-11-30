@@ -62,15 +62,34 @@ export async function ativarNesteAparelho(): Promise<void> {
     throw new Error(ERRO_ATIVAR)
   }
 
-  const { endpoint, keys } = inscricao.toJSON()
-  const resposta = endpoint && keys?.p256dh && keys.auth
-    ? await supabase.rpc('registrar_aparelho', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth })
-    : null
-  if (!resposta || resposta.error) {
+  try {
+    await registrarInscricao(inscricao)
+  } catch (erro) {
     // Sem o registro no banco nada chegaria: desfaz para o aparelho não parecer ativado.
     if (novaInscricao) await inscricao.unsubscribe().catch(() => false)
-    throw resposta?.error ? erroDoBanco(resposta.error) : new Error(ERRO_ATIVAR)
+    throw erro
   }
+}
+
+// Chamada quando o aparelho já está ativado: registra de novo a inscrição para quem está logado agora.
+// Se outra pessoa usou este navegador e a sessão dela acabou sem sair(), os avisos dela param de chegar aqui.
+// Erros são ignorados (o aparelho continua aparecendo como ativado).
+export async function confirmarNesteAparelho(): Promise<void> {
+  if (loginFalso) return falso.confirmarNesteAparelho()
+  try {
+    const registro = await navigator.serviceWorker.getRegistration()
+    const inscricao = await registro?.pushManager.getSubscription()
+    if (inscricao) await registrarInscricao(inscricao)
+  } catch {
+    // Tenta de novo na próxima vez que Configurações abrir.
+  }
+}
+
+async function registrarInscricao(inscricao: PushSubscription): Promise<void> {
+  const { endpoint, keys } = inscricao.toJSON()
+  if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(ERRO_ATIVAR)
+  const { error } = await supabase.rpc('registrar_aparelho', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth })
+  if (error) throw erroDoBanco(error)
 }
 
 // Usada ao sair da conta: este aparelho para de receber os avisos de quem saiu. Erros são ignorados.

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import { BellIcon, CheckIcon, RotateCwIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { ativarNesteAparelho, estadoNesteAparelho, ligarNotificacao, minhasNotificacoes } from '@/compartilhado/api/notificacoes'
+import {
+  ativarNesteAparelho,
+  confirmarNesteAparelho,
+  estadoNesteAparelho,
+  ligarNotificacao,
+  minhasNotificacoes,
+} from '@/compartilhado/api/notificacoes'
 import type { EstadoAparelho, PreferenciaNotificacao, TipoNotificacao } from '@/compartilhado/tipos'
 import { BotaoInstalarApp } from '@/compartilhado/ui/instalarApp'
 import { Button } from '@/compartilhado/ui/shadcn/button'
@@ -32,7 +38,11 @@ export function CartaoNotificacoes() {
 
   useEffect(() => {
     estadoNesteAparelho()
-      .then(setAparelho)
+      .then((estado) => {
+        setAparelho(estado)
+        // Garante que a inscrição deste aparelho é de quem está logado agora.
+        if (estado === 'ativado') void confirmarNesteAparelho()
+      })
       .catch(() => setAparelho('desativado'))
   }, [])
 

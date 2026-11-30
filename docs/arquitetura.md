@@ -429,6 +429,7 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `notificacoes.ts` | `ligarNotificacao(tipo: TipoNotificacao, ligada: boolean)` | `void` (a escolha vale para a pessoa, em todos os aparelhos) | Victor | Notificações, parte 1 (30/11) |
 | `notificacoes.ts` | `estadoNesteAparelho()` | `EstadoAparelho` (`sem-suporte` fora do site publicado ou sem a chave `VITE_VAPID_PUBLICA`; `precisa-instalar` no iPhone fora do app instalado; `bloqueado`; `desativado`; `ativado`). Na demonstração, sempre `desativado` | Victor | Notificações, parte 1 (30/11) |
 | `notificacoes.ts` | `ativarNesteAparelho()` | `void` (pede a permissão do navegador, inscreve o aparelho e chama `registrar_aparelho`). Na demonstração, lança o aviso de que não ativa | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `confirmarNesteAparelho()` | `void` (com o aparelho já `ativado`, chama `registrar_aparelho` de novo com a mesma inscrição, que passa a ser de quem está logado; erros ignorados). Chamada pelo cartão de Configurações. Na demonstração, não faz nada | Victor | Notificações, parte 1 (30/11) |
 | `notificacoes.ts` | `desativarNesteAparelho()` | `void` (chama `remover_aparelho` e desfaz a inscrição; erros ignorados). Usada pelo `sair()` | Victor | Notificações, parte 1 (30/11) |
 
 Sem `setor`, as funções do painel do RH consideram a EJ toda. Para o `diretor_setor`, elas sempre ficam no setor dele, mesmo que a tela peça outro. `motivo` em `responderRequerimento` é obrigatório na reprovação.

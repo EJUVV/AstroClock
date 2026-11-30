@@ -32,4 +32,6 @@ export async function ativarNesteAparelho(): Promise<void> {
   throw new Error('Na demonstração as notificações não são ativadas.')
 }
 
+export async function confirmarNesteAparelho(): Promise<void> {}
+
 export async function desativarNesteAparelho(): Promise<void> {}
