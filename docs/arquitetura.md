@@ -74,6 +74,24 @@ VITE_LOGIN_FALSO=    # true: login de demonstração, sem Google
 
 Na Vercel (projeto `astro-clock`, time ejuvv), o site de protótipo usa `VITE_MOSTRAR_DEMO=true` e `VITE_LOGIN_FALSO=true` (criada em 10/11/2026). O site de produção do piloto terá as duas vazias e as chaves do `horas-prod`.
 
+Para as notificações, o site também usa `VITE_VAPID_PUBLICA` (chave pública VAPID, a mesma que está na função; é segura para o front).
+
+**Segredos da função `enviar-notificacoes`** (definidos em cada projeto com `npx supabase secrets set`, nunca commitados; `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase já fornece):
+
+| Segredo | O que é |
+| --- | --- |
+| `VAPID_PUBLICA` | Chave pública VAPID (par gerado uma vez por projeto) |
+| `VAPID_PRIVADA` | Chave privada VAPID. Nunca vai para o front |
+| `VAPID_CONTATO` | Contato do envio, no formato `mailto:email` (definido pelo Victor) |
+| `NOTIFICACOES_SEGREDO` | Texto longo e aleatório; a função só atende quem manda o mesmo valor no header `x-segredo` |
+
+**Segredos do Vault** (no banco de cada projeto, para o `chamar_envio` chamar a função):
+
+| Segredo | O que é |
+| --- | --- |
+| `notificacoes_url` | Endereço da função: `https://<ref-do-projeto>.supabase.co/functions/v1/enviar-notificacoes` |
+| `notificacoes_segredo` | O mesmo valor de `NOTIFICACOES_SEGREDO` |
+
 ## 5. Esboço do banco
 
 Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
