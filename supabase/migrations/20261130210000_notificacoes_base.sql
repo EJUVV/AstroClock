@@ -105,6 +105,12 @@ from public, anon, authenticated;
 
 create extension if not exists pg_net with schema extensions;
 
+-- Atenção: o schema net e o que tem nele são do supabase_admin, que libera tudo
+-- para public. O postgres (quem roda as migrações) não consegue tirar esse acesso
+-- (o revoke não faz nada; conferido no horas-dev em 30/11/2026). Quem protege é a
+-- API: o site só alcança os schemas expostos (public e graphql_public, em
+-- config.toml e no painel do Supabase). Nunca expor o schema net na API.
+
 
 -- 3. Aparelhos (pelo site) -----------------------------------------------------------
 
@@ -219,7 +225,8 @@ end;
 $$;
 
 -- Chama a função que envia, pelo pg_net (não espera a resposta; o pedido só sai
--- quando a transação termina). Sem os segredos no Vault, não faz nada.
+-- quando a transação termina). Sem os segredos no Vault, não faz nada. Nunca dá
+-- erro: se a chamada falhar (endereço errado, problema no pg_net), só avisa no log.
 create or replace function public.chamar_envio()
 returns void
 language plpgsql
@@ -241,6 +248,10 @@ begin
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-segredo', v_segredo),
     body    := '{}'::jsonb
   );
+exception when others then
+  -- Nunca derruba quem chamou (abrir e fechar a sede): o aviso fica na fila e a
+  -- tarefa enviar-notificacoes tenta de novo.
+  raise warning 'Notificações: não deu para chamar a função que envia (%). O aviso fica na fila.', sqlerrm;
 end;
 $$;
 
@@ -435,7 +446,7 @@ comment on function public.ligar_notificacao(text, boolean) is
 comment on function public.enfileirar_notificacao(uuid, text, text, text, text, text) is
   'Interna. Põe o aviso na fila; false se a pessoa está desativada, sem aparelho, com o aviso desligado ou a chave já existe.';
 comment on function public.chamar_envio() is
-  'Interna. Chama a função que envia pelo pg_net (segredos notificacoes_url e notificacoes_segredo no Vault); sem eles, não faz nada.';
+  'Interna. Chama a função que envia pelo pg_net (segredos notificacoes_url e notificacoes_segredo no Vault); sem eles, não faz nada. Nunca dá erro.';
 comment on function public.chamar_envio_se_pendente() is
   'Interna. Chama o envio se houver aviso esperando. Roda pelo pg_cron a cada 5 minutos.';
 comment on function public.pegar_para_envio(int) is

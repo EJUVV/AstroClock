@@ -6,9 +6,10 @@
 -- (npx supabase db query --linked -f supabase/testes/teste-notificacoes.sql).
 -- Cria dados de teste (prefixo zz), confere pelos dois lados e desfaz tudo no
 -- final: não suja o banco. Terminou com "OK: notificações passou" = passou.
--- Feito para o banco sem os segredos das notificações no Vault: aí a chamada da
--- função de envio não faz nada. (Com os segredos também passa: o pedido ao pg_net
--- é desfeito junto com o resto.)
+-- Quase tudo roda sem os segredos das notificações no Vault: aí a chamada da
+-- função de envio não faz nada. No fim, o teste grava no Vault um endereço errado
+-- ('not a url') e confere que abrir e fechar a sede continuam funcionando. Os
+-- segredos e os pedidos ao pg_net são desfeitos junto com o resto.
 -- Os nomes têm o primeiro nome de verdade na frente ('Ana Zz'), para conferir o
 -- texto do aviso ("Ana abriu a sede").
 -- =============================================================================
@@ -27,6 +28,7 @@ declare
   v_ab    uuid;
   v_ontem uuid;
   v_dono  uuid;
+  v_segredo uuid;
   v_ids   uuid[];
   n       int;
   ok      boolean;
@@ -247,6 +249,38 @@ begin
   perform public.apagar_aparelho_vencido('https://zz/fabi-2');
   select count(*) into n from public.aparelhos_notificacao a where a.membro_id = c_fabi;
   assert n = 1, 'o aparelho vencido deveria ser apagado';
+
+  ---------------------------------------------------------------------------
+  -- 8. Segredos no Vault com endereço errado: abrir e fechar a sede continuam
+  --    funcionando e os avisos ficam na fila (a tarefa do pg_cron tenta de novo)
+  ---------------------------------------------------------------------------
+  select s.id into v_segredo from vault.secrets s where s.name = 'notificacoes_url';
+  if v_segredo is null then
+    perform vault.create_secret('not a url', 'notificacoes_url');
+  else
+    perform vault.update_secret(v_segredo, 'not a url');
+  end if;
+  if not exists (select 1 from vault.secrets s where s.name = 'notificacoes_segredo') then
+    perform vault.create_secret('zz-segredo', 'notificacoes_segredo');
+  end if;
+
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.notif.beto@ejuvv.com"}', true);
+  perform public.abrir_sede();
+  perform set_config('role', 'postgres', true);
+  select a.id into v_ab from public.aberturas_sede a where a.fechada_em is null;
+  select string_agg(m.nome, ', ' order by m.nome) into v_lista
+    from public.fila_notificacoes f join public.membros m on m.id = f.membro_id
+   where f.chave = 'sede_aberta:' || v_ab;
+  assert v_lista = 'Ana Zz, Fabi Zz',
+    format('com o endereço errado, "sede aberta" deveria ficar na fila para Ana e Fabi (%s)', v_lista);
+
+  perform set_config('role', 'authenticated', true);
+  perform public.fechar_sede();
+  perform set_config('role', 'postgres', true);
+  select count(*) into n from public.fila_notificacoes f where f.chave = 'sede_fechada:' || v_ab;
+  assert n = 2, format('com o endereço errado, "sede fechada" deveria ficar na fila (%s)', n);
+  perform public.chamar_envio_se_pendente();   -- também não dá erro
 
   -- A tarefa do pg_cron está agendada (num banco sem pg_cron, pula).
   if to_regclass('cron.job') is not null then
