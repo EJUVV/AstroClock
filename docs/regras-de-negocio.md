@@ -252,6 +252,7 @@ Escopo decidido pelo líder do projeto em 27/10/2026. Prioridades e cronograma e
 - Prazo de retenção: **1 ano e 6 meses, contados a partir do primeiro registro**. Depois disso, os dados ficam **escondidos** no sistema, com a possibilidade de exportar e retirar. Respondido pelo líder do projeto em 09/11/2026.
 - [PENDENTE] Os detalhes de como esconder, exportar e retirar os dados depois do prazo.
 - **Aparelhos das notificações** (seção 16): o banco guarda a inscrição de cada aparelho (o endereço de entrega e as chaves que o navegador gera) **só para mandar as notificações**. A inscrição é **apagada quando a pessoa sai da conta** naquele aparelho e quando o serviço de entrega avisa que ela venceu. O aviso passa cifrado pelo serviço de entrega do próprio navegador (Google, Apple, Mozilla); nenhum outro serviço de fora recebe os dados.
+- **Avisos guardados por 30 dias** (seção 16): cada aviso que o sistema manda (quem recebeu, o texto e quando) fica guardado **30 dias** depois de criado, enviado ou não, e depois é apagado. Serve só para investigar um "não recebi". Não mexe no histórico da sede, nas horas nem nas notificações que já estão nos aparelhos. Decidido pelo líder do projeto em 30/11/2026.
 
 ## 16. Notificações
 
@@ -263,20 +264,20 @@ Decidido pelo líder do projeto em 30/11/2026. Desenho em [`superpowers/specs/20
 - Só recebem **pessoas ativas**.
 - O texto do aviso aparece na tela bloqueada: **nunca leva o motivo do requerimento de ausência nem o anexo** (pode ser dado de saúde, seção 7). O motivo da **reprovação** (escrito pelo RH) pode ir.
 - **iPhone:** só recebe quem instalou o app na Tela de Início (iOS 16.4 ou mais novo), e as notificações chegam sem botões (tocar abre a página certa).
-- Feito em 3 partes. Por enquanto **nenhum aviso sai**: a parte 1 (avisos 1 e 2) está em construção.
+- Feito em 3 partes. A situação de cada aviso está na tabela.
 
 | # | Aviso | Quem recebe | Quando | Situação |
 | --- | --- | --- | --- | --- |
-| 1 | "Bernardo abriu a sede" | todas as pessoas ativas, menos quem abriu | na hora | parte 1, em construção |
-| 2 | "Ana fechou a sede" | todas as pessoas ativas, menos quem fechou | na hora; o fechamento automático da meia-noite não avisa | parte 1, em construção |
-| 3 | "A sede está aberta e ninguém marcou presença há 2h", botões **Fechei** e **Continua aberta** | quem abriu | sede aberta e vazia há 2h; repete a cada 2h enquanto continuar vazia | parte 2, ainda não sai |
-| 4 | "Cronômetro ligado desde 14:05", botão **Parar** | a própria pessoa | ao ligar e com 3h ligado | parte 2, ainda não sai |
-| 5 | "Seu cronômetro para sozinho em 1h"; depois "Seu cronômetro parou sozinho e foi para revisão" | a própria pessoa | 1h antes do limite (hoje 10h); quando vai para revisão | parte 2, ainda não sai |
+| 1 | "Bernardo abriu a sede" | todas as pessoas ativas, menos quem abriu | na hora | no ar desde 30/11 |
+| 2 | "Ana fechou a sede" | todas as pessoas ativas, menos quem fechou | na hora; o fechamento automático da meia-noite não avisa | no ar desde 30/11 |
+| 3 | "A sede está aberta e ninguém marcou presença há 2h", botões **Fechei** e **Continua aberta** | quem abriu | sede aberta e vazia há 2h; repete a cada 2h enquanto continuar vazia | parte 2, em construção |
+| 4 | "Cronômetro ligado desde 14:05", botão **Parar** | a própria pessoa | ao ligar e com 3h ligado | parte 2, em construção |
+| 5 | "Seu cronômetro para sozinho em 1h"; depois "Seu cronômetro parou sozinho e foi para revisão" | a própria pessoa | 1h antes do limite (hoje 10h); quando vai para revisão | parte 2, em construção |
 | 6 | "Faltam 3h no total e 2h na sede para a meta da semana" | quem tem meta (`membro`, `rh`) e ainda não cumpriu | quinta 17h e domingo 10h (Brasília) | parte 3, ainda não sai |
 | 7 | "Você entrou no pódio do setor (2º)" / "...no pódio da EJ (4º)" | a própria pessoa | ao entrar num pódio, **a partir da 2ª semana do mês**; no máximo uma vez por mês para cada pódio | parte 3, ainda não sai |
 | 8 | "Novo requerimento de Bernardo" | todo o RH (perfil `rh` + quem dirige o RH, seção 7) | na hora | parte 3, ainda não sai |
 | 9 | "Seu requerimento foi aprovado" / "Seu requerimento foi reprovado: motivo" | quem pediu | na hora | parte 3, ainda não sai |
-| 10 | "Cronômetro do Caio parou sozinho e espera revisão" | quem revisa: `rh`, quem dirige o RH e `presidente` | na hora | parte 2, ainda não sai |
+| 10 | "Cronômetro do Caio parou sozinho e espera revisão" | quem revisa: `rh`, quem dirige o RH e `presidente` | na hora | parte 2, em construção |
 
 Detalhes:
 
