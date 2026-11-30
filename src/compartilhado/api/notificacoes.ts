@@ -2,7 +2,7 @@
 // (a inscrição do navegador, guardada em aparelhos_notificacao).
 import type { EstadoAparelho, PreferenciaNotificacao, TipoNotificacao } from '../tipos.ts'
 import { supabase } from '../supabase.ts'
-import { ehIOS, jaInstalado } from '../ui/instalarApp.tsx'
+import { ehIOS, jaInstalado } from '../aparelho.ts'
 import { loginFalso } from './auth.ts'
 import { erroDoBanco } from './banco.ts'
 import * as falso from './notificacoes-falso.ts'

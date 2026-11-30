@@ -3,7 +3,7 @@
 // Ela pega os avisos da fila, manda um push para cada aparelho e marca como enviados.
 // Roda no Deno (Supabase Edge Functions), não no build do site.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import webpush from "npm:web-push@3.6.7";
 
 // Uma linha por aparelho (ver pegar_para_envio no banco).
@@ -18,6 +18,7 @@ type Linha = {
 };
 
 const TTL_SEGUNDOS = 3600; // se o aparelho estiver desligado, o aviso vale por 1 hora
+const TEMPO_LIMITE_MS = 10_000; // cada push espera no máximo 10 s pelo serviço de entrega
 const LOTE = 100;
 
 // Compara os textos sem parar no primeiro caractere diferente.
@@ -87,56 +88,58 @@ Deno.serve(async (req) => {
       const linhas = (data ?? []) as Linha[];
       if (linhas.length === 0) break;
 
-      // Por aviso da fila: quantos aparelhos receberam, quantos venceram, quantos falharam.
-      const porAviso = new Map<
-        string,
-        { recebeu: number; venceu: number; falhou: number }
-      >();
-
+      // Junta os aparelhos de cada aviso da fila.
+      const porAviso = new Map<string, Linha[]>();
       for (const l of linhas) {
-        const placar = porAviso.get(l.fila_id) ??
-          { recebeu: 0, venceu: 0, falhou: 0 };
-        porAviso.set(l.fila_id, placar);
-        try {
-          await webpush.sendNotification(
-            { endpoint: l.endpoint, keys: { p256dh: l.p256dh, auth: l.auth } },
-            JSON.stringify({ titulo: l.titulo, corpo: l.corpo, url: l.url }),
-            { TTL: TTL_SEGUNDOS },
-          );
-          placar.recebeu++;
-        } catch (e) {
-          const status = (e as { statusCode?: number }).statusCode;
-          if (status === 404 || status === 410) {
-            // O aparelho não existe mais: apaga para não tentar de novo.
-            placar.venceu++;
-            vencidos++;
-            const { error: erroApagar } = await banco.rpc(
-              "apagar_aparelho_vencido",
-              { p_endpoint: l.endpoint },
+        const lista = porAviso.get(l.fila_id) ?? [];
+        lista.push(l);
+        porAviso.set(l.fila_id, lista);
+      }
+
+      for (const [id, aparelhos] of porAviso) {
+        let recebeu = 0;
+        let venceu = 0;
+        let falhou = 0;
+        for (const l of aparelhos) {
+          try {
+            await webpush.sendNotification(
+              { endpoint: l.endpoint, keys: { p256dh: l.p256dh, auth: l.auth } },
+              JSON.stringify({ titulo: l.titulo, corpo: l.corpo, url: l.url }),
+              { TTL: TTL_SEGUNDOS, timeout: TEMPO_LIMITE_MS },
             );
-            if (erroApagar) {
-              console.error("apagar_aparelho_vencido:", erroApagar.message);
+            recebeu++;
+          } catch (e) {
+            const status = (e as { statusCode?: number }).statusCode;
+            if (status === 404 || status === 410) {
+              // O aparelho não existe mais: apaga para não tentar de novo.
+              venceu++;
+              vencidos++;
+              const { error: erroApagar } = await banco.rpc(
+                "apagar_aparelho_vencido",
+                { p_endpoint: l.endpoint },
+              );
+              if (erroApagar) {
+                console.error("apagar_aparelho_vencido:", erroApagar.message);
+              }
+            } else {
+              falhou++;
+              falhas++;
+              console.error("Falha ao enviar push, status:", status ?? "desconhecido");
             }
-          } else {
-            placar.falhou++;
-            falhas++;
-            console.error("Falha ao enviar push, status:", status ?? "desconhecido");
           }
         }
-      }
 
-      // Marca o aviso se pelo menos um aparelho recebeu ou todos estavam vencidos.
-      // Se todos falharam por outro erro, fica para a próxima rodada.
-      const ids: string[] = [];
-      for (const [id, p] of porAviso) {
-        if (p.recebeu > 0 || (p.falhou === 0 && p.venceu > 0)) ids.push(id);
-      }
-      if (ids.length > 0) {
-        const { error: erroMarcar } = await banco.rpc("marcar_enviadas", {
-          p_ids: ids,
-        });
-        if (erroMarcar) throw new Error(`marcar_enviadas: ${erroMarcar.message}`);
-        enviadas += ids.length;
+        // Marca o aviso logo que todos os aparelhos dele terminaram (não só no fim
+        // do lote), para outra execução não pegar de novo o que já saiu.
+        // Marca se pelo menos um aparelho recebeu ou todos estavam vencidos.
+        // Se todos falharam por outro erro, fica para a próxima rodada.
+        if (recebeu > 0 || (falhou === 0 && venceu > 0)) {
+          const { error: erroMarcar } = await banco.rpc("marcar_enviadas", {
+            p_ids: [id],
+          });
+          if (erroMarcar) throw new Error(`marcar_enviadas: ${erroMarcar.message}`);
+          enviadas++;
+        }
       }
     }
   } catch (e) {

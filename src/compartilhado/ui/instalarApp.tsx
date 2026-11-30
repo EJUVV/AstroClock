@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DownloadIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { ehIOS, jaInstalado } from '@/compartilhado/aparelho'
 import { cn } from '@/compartilhado/ui/utils'
 
 // Evento que Chrome e Edge disparam quando o site pode ser instalado como app.
@@ -41,17 +42,6 @@ export function registrarServiceWorker() {
       })
     })
   }
-}
-
-export function jaInstalado(): boolean {
-  const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return window.matchMedia('(display-mode: standalone)').matches || iosStandalone
-}
-
-// iPhone e iPad não têm o evento: a instalação é pelo menu Compartilhar do Safari.
-export function ehIOS(): boolean {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
 export function useInstalarApp(): { podeInstalar: boolean; instalar: () => void } {

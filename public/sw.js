@@ -16,6 +16,8 @@ self.addEventListener('push', (evento) => {
   } catch {
     // Mensagem fora do formato: mostra o padrão abaixo.
   }
+  // null, número, texto ou lista também viram o padrão (em vez de quebrar).
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) dados = {}
   evento.waitUntil(
     self.registration.showNotification(dados.titulo || 'AstroClock', {
       body: dados.corpo || '',
@@ -35,8 +37,18 @@ self.addEventListener('notificationclick', (evento) => {
     self.clients.matchAll({ type: 'window' }).then(async (janelas) => {
       const janela = janelas[0]
       if (!janela) return self.clients.openWindow(url)
-      await janela.focus()
-      return janela.navigate(url)
+      try {
+        await janela.focus()
+      } catch {
+        // Sem permissão para focar: segue para a navegação.
+      }
+      try {
+        const navegou = await janela.navigate(url)
+        if (navegou) return navegou
+      } catch {
+        // A janela não aceitou navegar: abre uma nova abaixo.
+      }
+      return self.clients.openWindow(url)
     }),
   )
 })

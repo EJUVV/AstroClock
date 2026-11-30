@@ -63,6 +63,8 @@ Rotas protegidas usam um componente `RotaProtegida` que consulta `meuPerfil()`. 
 
 A mesma estrutura (migrações) é aplicada nos dois. O seed nunca vai para produção.
 
+**Pré-requisito no `horas-prod`:** aplicar a `20261130120000_sede_aberta` antes da `20261130210000_notificacoes_base` (a das notificações para com erro se a tabela `aberturas_sede` não existir).
+
 Variáveis de ambiente do front (`.env.local`, nunca commitado):
 
 ```bash
@@ -85,6 +87,8 @@ Para as notificações, o site também usa `VITE_VAPID_PUBLICA` (chave pública 
 | `VAPID_CONTATO` | Contato do envio, no formato `mailto:email` (definido pelo Victor) |
 | `NOTIFICACOES_SEGREDO` | Texto longo e aleatório; a função só atende quem manda o mesmo valor no header `x-segredo` |
 
+**Não trocar o par VAPID** depois de gerado; se trocar, as inscrições antigas param de receber (cada pessoa precisa ativar de novo em cada aparelho).
+
 **Segredos do Vault** (no banco de cada projeto, para o `chamar_envio` chamar a função):
 
 | Segredo | O que é |
@@ -105,7 +109,7 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 | `requerimentos` | `id`, `membro_id`, `tipo` (`so_remoto`/`ausencia_total`), `data_inicio`, `data_fim`, `motivo`, `situacao` (`pendente`/`aprovado`/`reprovado`), `anexo_caminho`, `anexo_nome`, `motivo_resposta`, `criado_em`, `respondido_por`, `respondido_em` | Os próprios (e cria) | `rh`, `diretor_rh` e `presidente` veem todos; só `diretor_rh` responde. O `diretor_setor` não vê |
 | `presenca_sede` | `id`, `membro_id`, `entrada`, `saida` (null = está na sede agora) | Quem está na sede agora (só o nome); marca e desmarca só a própria | Todas |
 | `aberturas_sede` | `id`, `aberta_por`, `aberta_em`, `fechada_por` (null = fechou sozinha), `fechada_em` (null = aberta) | Lida só pelas funções (`situacao_da_sede`, `abrir_sede`, `fechar_sede`); uma aberta por vez; desde 30/11 | Todas |
-| `aparelhos_notificacao` | `id`, `membro_id`, `endpoint` (único, `https://`), `p256dh`, `auth` (a inscrição Web Push que o navegador gera), `criado_em`, `usado_em` | Lida só pelas funções (`registrar_aparelho`, `remover_aparelho`); um endpoint é de uma pessoa só (quem registrou por último); desde 30/11 | Não |
+| `aparelhos_notificacao` | `id`, `membro_id`, `endpoint` (único, `https://`), `p256dh`, `auth` (a inscrição Web Push que o navegador gera), `criado_em`, `usado_em` | Lida só pelas funções (`registrar_aparelho`, `remover_aparelho`); um endpoint é de uma pessoa só (quem registrou por último); no máximo 10 por pessoa (sai o usado há mais tempo); desde 30/11 | Não |
 | `notificacoes_desligadas` | `membro_id`, `tipo` (chave primária nos dois; `todas` = o botão geral, ou um dos 10 tipos da seção 16). Sem linha = ligado | Lida só pelas funções (`minhas_notificacoes`, `ligar_notificacao`); desde 30/11 | Não |
 | `fila_notificacoes` | `id`, `membro_id`, `tipo`, `titulo`, `corpo`, `url` (para onde o toque leva), `chave` (única por `membro_id`: o mesmo fato avisa uma vez), `criada_em`, `pegada_em`, `enviada_em` (null = não saiu), `tentativas` | Não (só as funções do banco e a função que envia) | Não |
 | `historico_setor` | `id`, `membro_id`, `setor_anterior_id`, `setor_novo_id`, `alterado_em`, `alterado_por` (o banco grava sozinho quando `membros.setor_id` muda; o site só lê) | O próprio | `rh`, `diretor_rh` e `presidente` |

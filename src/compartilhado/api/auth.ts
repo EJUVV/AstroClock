@@ -7,6 +7,7 @@ import { desativarNesteAparelho } from './notificacoes.ts'
 export const loginFalso = import.meta.env.VITE_LOGIN_FALSO === 'true'
 
 const ERRO_CONEXAO = 'Não foi possível falar com o servidor. Verifique sua internet e tente de novo.'
+const LIMITE_DESATIVAR_MS = 3000
 
 // Enquanto as outras funções de api/ ainda são falsas, elas leem localStorage.perfilFalso.
 // Guardar o perfil real ali faz os dados falsos combinarem com o painel em que a pessoa entrou.
@@ -34,8 +35,12 @@ export async function entrarComGoogle(): Promise<void> {
 export async function sair(): Promise<void> {
   if (loginFalso) return falso.sair()
   // Este aparelho para de receber os avisos de quem saiu (precisa da sessão, então vem antes do signOut).
+  // Espera no máximo 3 s: com a rede ruim, o botão Sair não fica travado.
   try {
-    await desativarNesteAparelho()
+    await Promise.race([
+      desativarNesteAparelho(),
+      new Promise<void>((resolver) => setTimeout(resolver, LIMITE_DESATIVAR_MS)),
+    ])
   } catch {
     // Sair nunca falha por causa das notificações.
   }
