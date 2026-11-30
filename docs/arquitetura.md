@@ -86,6 +86,7 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 | `metas` | `id`, `horas_total`, `horas_sede` (pode ser 0), `vigente_desde` (segunda-feira escolhida pelo diretor, sempre futura), `alterado_por` | Todas | Todas (só `diretor_rh` cria) |
 | `requerimentos` | `id`, `membro_id`, `tipo` (`so_remoto`/`ausencia_total`), `data_inicio`, `data_fim`, `motivo`, `situacao` (`pendente`/`aprovado`/`reprovado`), `anexo_caminho`, `anexo_nome`, `motivo_resposta`, `criado_em`, `respondido_por`, `respondido_em` | Os próprios (e cria) | `rh`, `diretor_rh` e `presidente` veem todos; só `diretor_rh` responde. O `diretor_setor` não vê |
 | `presenca_sede` | `id`, `membro_id`, `entrada`, `saida` (null = está na sede agora) | Quem está na sede agora (só o nome); marca e desmarca só a própria | Todas |
+| `aberturas_sede` | `id`, `aberta_por`, `aberta_em`, `fechada_por` (null = fechou sozinha), `fechada_em` (null = aberta) | Lida só pelas funções (`situacao_da_sede`, `abrir_sede`, `fechar_sede`); uma aberta por vez; desde 30/11 | Todas |
 | `historico_setor` | `id`, `membro_id`, `setor_anterior_id`, `setor_novo_id`, `alterado_em`, `alterado_por` (o banco grava sozinho quando `membros.setor_id` muda; o site só lê) | O próprio | `rh`, `diretor_rh` e `presidente` |
 | `diretorias` | `setor_id` (chave primária, referência a `setores`: um diretor por setor), `membro_id`, `desde`, `registrado_por`. Uma linha = o setor tem diretor; uma pessoa pode ter várias linhas (só `diretor_setor`, `diretor_rh` e `presidente` ativos) | Não | Quem tem o painel do RH lê: quem vê tudo (`rh`, `presidente`, quem dirige o setor RH) e quem dirige algum setor (inclusive o `diretor_setor`). Só as funções do banco gravam |
 | `historico_diretorias` | `id`, `setor_id`, `membro_id`, `inicio`, `fim` (null enquanto vale), `registrado_por`, `encerrado_por` (null = direto no banco; só as funções do banco gravam) | Não | Quem tem o painel do RH lê, como em `diretorias` (inclusive o `diretor_setor`) |
@@ -384,7 +385,10 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `presenca.ts` | `quemEstaNaSede()` | `PresencaSede[]` | Guilherme, Johannes | Real desde 27/11 (B13 e G9) |
 | `presenca.ts` | `estouNaSede()` | `boolean` | Guilherme | Real desde 27/11 (B13 e G9) |
 | `presenca.ts` | `marcarNaSede()` | `void` | Guilherme | Real desde 27/11 (B13 e G9) |
-| `presenca.ts` | `desmarcarNaSede()` | `void` | Guilherme | Real desde 27/11 (B13 e G9) |
+| `presenca.ts` | `desmarcarNaSede()` | `boolean` (true = era a última pessoa; a tela pergunta se trancou) | Guilherme | Real desde 27/11; retorno desde 30/11 (sede aberta) |
+| `presenca.ts` | `situacaoDaSede()` | `SituacaoSede` | Guilherme | 30/11 (sede aberta) |
+| `presenca.ts` | `abrirSede()` | `void` | Guilherme | 30/11 (sede aberta) |
+| `presenca.ts` | `fecharSede()` | `void` | Guilherme | 30/11 (sede aberta) |
 
 Sem `setor`, as funções do painel do RH consideram a EJ toda. Para o `diretor_setor`, elas sempre ficam no setor dele, mesmo que a tela peça outro. `motivo` em `responderRequerimento` é obrigatório na reprovação.
 

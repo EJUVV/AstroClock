@@ -2,7 +2,7 @@
 -- AstroClock · teste da presença na sede (seção 13 do regras-de-negocio.md;
 -- migração presenca_sede)
 -- =============================================================================
--- Rode DEPOIS da migração presenca_sede, no SQL Editor ou pelo CLI
+-- Rode DEPOIS das migrações presenca_sede e sede_aberta, no SQL Editor ou pelo CLI
 -- (npx supabase db query --linked -f supabase/testes/teste-presenca.sql).
 -- Cria dados de teste (prefixo zz), confere pelos dois lados e desfaz tudo no
 -- final: não suja o banco. Terminou com "OK: presença passou" = passou.
@@ -31,6 +31,11 @@ begin
     (c_ana,  'zz Ana',  'zz.pres.ana@ejuvv.com',  'membro', c_setor, true,  '2020-01-01'),
     (c_beto, 'zz Beto', 'zz.pres.beto@ejuvv.com', 'membro', c_setor, true,  '2020-01-01'),
     (c_caio, 'zz Caio', 'zz.pres.caio@ejuvv.com', 'membro', c_setor, false, '2020-01-01');
+
+  -- Desde a sede_aberta, só se marca presença com a sede aberta: o teste fecha a
+  -- abertura real (se houver) e abre uma da Ana (tudo desfeito no fim).
+  update public.aberturas_sede set fechada_em = now() where fechada_em is null;
+  insert into public.aberturas_sede (aberta_por) values (c_ana);
 
   -- Caio (desativado) com presença aberta de hoje: não pode aparecer na lista.
   insert into public.presenca_sede (membro_id, entrada) values (c_caio, now());

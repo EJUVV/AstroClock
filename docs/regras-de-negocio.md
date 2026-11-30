@@ -213,6 +213,15 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - Lembrete: se a pessoa lançar horas e ainda estiver marcada como "na sede", o sistema lembra de desmarcar.
 - O sistema desmarca sozinho **à meia-noite** (horário de Brasília).
 
+### Sede aberta ou fechada (decidido pelo líder do projeto em 30/11/2026)
+
+- A sede tem estado próprio, separado da presença: **aberta** ou **fechada**, com quem abriu e quando, e quem fechou e quando. Todos veem.
+- Quem tem a chave abre e tranca, e isso varia: **qualquer pessoa cadastrada e ativa** aperta "Abri a sede" ou "Fechei a sede" (inclusive diretores e presidente). Quem abre já fica presente. Dá para fechar sem estar marcado.
+- **Fechar a sede tira da presença** todos que estavam marcados.
+- "Estou na sede" só com a sede aberta; com ela fechada, o sistema pergunta se foi a pessoa que abriu.
+- Quando **a última pessoa sai**, o sistema pergunta se ela trancou: se sim, a sede fecha; se não, a sede **continua aberta e vazia** (ex.: quem abriu foi almoçar).
+- Sede esquecida aberta **fecha sozinha à meia-noite** (Brasília).
+
 ## 14. Escopo do piloto
 
 O piloto deve funcionar por **pelo menos 1 mês**, com testes durante o uso (fim de ano, então o aproveitamento será menor).

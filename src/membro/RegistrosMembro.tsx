@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { desmarcarNaSede, estouNaSede } from '@/compartilhado/api/presenca'
 import { temSede } from '@/compartilhado/recursos'
 import { usePresenca } from './usePresenca'
 import { progressoDaSemana } from '@/compartilhado/api/progresso'
@@ -33,7 +32,7 @@ function RegistrosMembro() {
   const [cancelando, setCancelando] = useState<Registro | null>(null)
   // A lista não traz cancelados: os desta visita ficam riscados até recarregar.
   const [canceladosAgora, setCanceladosAgora] = useState<Registro[]>([])
-  const { atualizar: atualizarPresenca } = usePresenca()
+  const { naSede, alternar: alternarPresenca } = usePresenca()
 
   async function salvar(dados: NovoRegistro) {
     if (editando) await editarRegistro(editando.id, dados)
@@ -41,16 +40,13 @@ function RegistrosMembro() {
     toast.success('Registro salvo')
     setVersao((v) => v + 1)
     // Lembrete: lançou horas e ainda está marcado como na sede.
-    if (temSede && (await estouNaSede())) {
+    if (temSede && naSede) {
       toast('Você ainda está marcado como na sede', {
         description: 'Se já saiu, desmarque para os outros saberem.',
         action: {
           label: 'Saí da sede',
-          onClick: () =>
-            void desmarcarNaSede()
-              .then(() => toast.success('Você saiu da sede'))
-              .catch((e: Error) => toast.error(e.message))
-              .finally(atualizarPresenca),
+          // Mesmo caminho do botão: se era a última pessoa, pergunta se trancou a sede.
+          onClick: () => void alternarPresenca(),
         },
         duration: 10_000,
       })

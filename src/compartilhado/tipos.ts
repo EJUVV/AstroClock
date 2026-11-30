@@ -89,6 +89,16 @@ export interface NovoRequerimento {
   anexo?: File
 }
 
+// Situação da sede (seção 13): aberta ou fechada, por quem e quando (a última abertura).
+// Sem nenhuma abertura ainda: fechada, com tudo null.
+export interface SituacaoSede {
+  aberta: boolean
+  abertaPor: string | null    // nome de quem abriu
+  abertaEm: string | null     // ISO datetime
+  fechadaPor: string | null   // nome de quem fechou; null = fechou sozinha à meia-noite (ou nunca abriu)
+  fechadaEm: string | null    // ISO datetime
+}
+
 export interface PresencaSede {
   membroId: string
   nome: string

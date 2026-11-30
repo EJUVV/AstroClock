@@ -1,17 +1,19 @@
 import { useLocation } from 'react-router-dom'
-import { MapPinIcon, MapPinOffIcon } from 'lucide-react'
+import { DoorClosedIcon, DoorOpenIcon, MapPinIcon, MapPinOffIcon } from 'lucide-react'
 import { quemEstaNaSede } from '@/compartilhado/api/presenca'
 import { horaDe } from '@/compartilhado/datas'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/compartilhado/ui/shadcn/card'
 import { Skeleton } from '@/compartilhado/ui/shadcn/skeleton'
-import { usePresenca } from './usePresenca'
 import { EtiquetaSetor } from '@/compartilhado/ui/EtiquetaSetor'
+import { FraseSede } from './FraseSede'
+import { usePresenca } from './usePresenca'
 
 function SedeMembro() {
-  const { naSede, enviando, alternar } = usePresenca()
-  const carga = useCarregar(() => quemEstaNaSede(), [naSede], 60_000)
+  const { naSede, sede, enviando, alternar, abrir, fechar } = usePresenca()
+  const carga = useCarregar(() => quemEstaNaSede(), [naSede, sede?.aberta], 60_000)
+  const aberta = sede?.aberta ?? false
   // No painel do RH, o topo já mostra o título em todos os tamanhos de tela.
   const noPainelRH = useLocation().pathname.startsWith('/rh')
 
@@ -27,19 +29,47 @@ function SedeMembro() {
         <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full border-[22px] border-white/10" />
         <div className="relative flex flex-col gap-4">
           <div>
-            <p className="text-sm text-white/80">Você está</p>
-            <p className="text-2xl font-bold">{naSede === null ? '...' : naSede ? 'Na sede' : 'Fora da sede'}</p>
+            <p className="flex items-center gap-2 text-2xl font-bold">
+              <span className={aberta ? 'size-3 rounded-full bg-emerald-400' : 'size-3 rounded-full bg-red-400'} aria-hidden />
+              {sede === null ? '...' : aberta ? 'Sede aberta' : 'Sede fechada'}
+            </p>
+            <p className="text-sm text-white/80">
+              <FraseSede sede={sede} />
+              {aberta && naSede !== null && <> · você está {naSede ? 'lá' : 'fora'}</>}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void alternar()}
-            disabled={enviando || naSede === null}
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
-          >
-            {naSede ? <MapPinOffIcon className="size-4" /> : <MapPinIcon className="size-4" />}
-            {naSede ? 'Saí da sede' : 'Estou na sede'}
-          </button>
-          <p className="text-xs text-white/80">Isto não registra horas. Para contar na meta, use o cronômetro ou lance as horas.</p>
+          {/* sede === null: ainda carregando, ou o banco sem a sede_aberta (só a presença funciona). */}
+          {aberta || sede === null ? (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => void alternar()}
+                disabled={enviando || naSede === null}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
+              >
+                {naSede ? <MapPinOffIcon className="size-4" /> : <MapPinIcon className="size-4" />}
+                {naSede ? 'Saí da sede' : 'Estou na sede'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void fechar()}
+                disabled={enviando || sede === null}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-60"
+              >
+                <DoorClosedIcon className="size-4" /> Fechei a sede
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void abrir()}
+              disabled={enviando || sede === null}
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
+            >
+              <DoorOpenIcon className="size-4" /> Abri a sede
+            </button>
+          )}
+          <p className="text-xs text-white/80">Quem tem a chave abre e tranca. Isto não registra horas: para contar na meta, use o cronômetro ou lance as horas.</p>
         </div>
       </section>
 
@@ -62,7 +92,11 @@ function SedeMembro() {
                 ))}
               </div>
             }
-            vazio={{ titulo: 'Ninguém na sede agora', descricao: 'Seja o primeiro a avisar que chegou.' }}
+            vazio={
+              aberta
+                ? { titulo: 'Ninguém lá agora', descricao: 'A sede está aberta, mas ninguém marcou presença.' }
+                : { titulo: 'Sede fechada', descricao: 'Quando alguém abrir, aparece aqui.' }
+            }
             ehVazio={(d) => d.length === 0}
           >
             {(lista) => (
@@ -99,7 +133,7 @@ function SedeMembro() {
 
       </div>
 
-      <p className="text-sm text-muted-foreground">Esqueceu de avisar que saiu? O sistema desmarca sozinho às 23h.</p>
+      <p className="text-sm text-muted-foreground">Esqueceu de avisar que saiu, ou a sede ficou aberta? O sistema desmarca e fecha sozinho à meia-noite.</p>
     </>
   )
 }

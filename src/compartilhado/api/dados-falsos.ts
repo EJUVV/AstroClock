@@ -277,6 +277,11 @@ export const anexos = new Map<string, File>([
   ['q4', new File(['Anexo de exemplo (dados falsos)'], 'comprovante-q4.txt', { type: 'text/plain' })],
 ])
 
+// Aberturas da sede (seção 13): fechadaEm = null = aberta agora. Na demonstração, aberta pelo m2 há 2h.
+export const aberturasSede: { abertaPor: string; abertaEm: string; fechadaPor: string | null; fechadaEm: string | null }[] = [
+  { abertaPor: 'm2', abertaEm: new Date(Date.now() - 2 * 3_600_000).toISOString(), fechadaPor: null, fechadaEm: null },
+]
+
 // Quem está na sede agora: saida = null.
 export const presencas: { membroId: string; entrada: string; saida: string | null }[] = [
   { membroId: 'm2', entrada: new Date(Date.now() - 2 * 3_600_000).toISOString(), saida: null },
@@ -415,12 +420,17 @@ presencas.push(
   })),
 )
 
-// Quem esqueceu de desmarcar sai sozinho à meia-noite (horário de Brasília) do dia em que entrou.
+// Quem esqueceu de desmarcar sai sozinho à meia-noite (horário de Brasília) do dia em que entrou;
+// a sede esquecida aberta fecha do mesmo jeito.
 export function desmarcarQuemFicouDeOntem(): void {
   const hoje = dataEmBrasilia(new Date())
   for (const p of presencas) {
     const dia = dataEmBrasilia(p.entrada)
     if (p.saida === null && dia < hoje) p.saida = instante(somarDias(dia, 1), '00:00')
+  }
+  for (const a of aberturasSede) {
+    const dia = dataEmBrasilia(a.abertaEm)
+    if (a.fechadaEm === null && dia < hoje) a.fechadaEm = instante(somarDias(dia, 1), '00:00')
   }
 }
 
