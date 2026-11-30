@@ -64,7 +64,7 @@ Em ordem de importância. Se a semana 4 atrasar, o que faltar daqui entra nas pr
 
 ### Fora do piloto (Fase 2)
 
-Férias com meta própria, histórico e métricas por ano, selos de horas, relatórios CSV mensais e anuais, outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline e notificações, arquivamento de gestões.
+Férias com meta própria, histórico e métricas por ano, selos de horas, relatórios CSV mensais e anuais, outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline, arquivamento de gestões. As notificações saíram da Fase 2 em 30/11/2026 (seção 16 do `regras-de-negocio.md`).
 
 ### Backlog (sem decisão de entrar)
 
