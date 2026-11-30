@@ -38,7 +38,8 @@ function SedeMembro() {
               {aberta && naSede !== null && <> · você está {naSede ? 'lá' : 'fora'}</>}
             </p>
           </div>
-          {aberta ? (
+          {/* sede === null: ainda carregando, ou o banco sem a sede_aberta (só a presença funciona). */}
+          {aberta || sede === null ? (
             <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
@@ -52,7 +53,7 @@ function SedeMembro() {
               <button
                 type="button"
                 onClick={() => void fechar()}
-                disabled={enviando}
+                disabled={enviando || sede === null}
                 className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-60"
               >
                 <DoorClosedIcon className="size-4" /> Fechei a sede

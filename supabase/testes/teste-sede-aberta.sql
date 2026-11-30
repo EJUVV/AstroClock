@@ -15,6 +15,7 @@ declare
   c_ana   constant uuid := 'd0000000-0000-4000-8000-0000000000a1';
   c_beto  constant uuid := 'd0000000-0000-4000-8000-0000000000a2';
   c_caio  constant uuid := 'd0000000-0000-4000-8000-0000000000a3';
+  c_davi  constant uuid := 'd0000000-0000-4000-8000-0000000000a4';
   hoje    date := (now() at time zone 'America/Sao_Paulo')::date;
   n       int;
   era     boolean;
@@ -32,7 +33,11 @@ begin
   insert into public.membros (id, nome, email, perfil, setor_id, ativo, data_entrada) values
     (c_ana,  'zz Ana',  'zz.sede.ana@ejuvv.com',  'membro', c_setor, true, '2020-01-01'),
     (c_beto, 'zz Beto', 'zz.sede.beto@ejuvv.com', 'membro', c_setor, true, '2020-01-01'),
-    (c_caio, 'zz Caio', 'zz.sede.caio@ejuvv.com', 'membro', c_setor, true, '2020-01-01');
+    (c_caio, 'zz Caio', 'zz.sede.caio@ejuvv.com', 'membro', c_setor, true, '2020-01-01'),
+    (c_davi, 'zz Davi', 'zz.sede.davi@ejuvv.com', 'membro', c_setor, false, '2020-01-01');
+
+  -- Davi (desativado) com presença aberta de hoje: não conta para "a última pessoa".
+  insert into public.presenca_sede (membro_id, entrada) values (c_davi, now());
 
   perform set_config('role', 'authenticated', true);
 

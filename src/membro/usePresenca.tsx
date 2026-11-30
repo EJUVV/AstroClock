@@ -41,7 +41,19 @@ export function ProvedorPresenca({ children }: { children: ReactNode }) {
       .catch(() => setSede(null))
   }, [])
 
-  useEffect(atualizar, [atualizar])
+  // Outra pessoa pode abrir ou fechar a sede: lê de novo a cada minuto e quando a aba volta a aparecer.
+  useEffect(() => {
+    atualizar()
+    const t = setInterval(atualizar, 60_000)
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') atualizar()
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', aoVoltar)
+    }
+  }, [atualizar])
 
   // Envolve uma ação: mostra o erro em português e volta a ler o banco.
   const acao = useCallback(

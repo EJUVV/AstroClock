@@ -201,10 +201,12 @@ begin
     raise exception 'Você não está logado. Entre novamente.' using errcode = '42501';
   end if;
 
-  if not exists (
-    select 1 from public.aberturas_sede a
-    where a.fechada_em is null and a.aberta_em >= public.inicio_de_hoje()
-  ) then
+  -- Trava a abertura: um "Fechei a sede" ao mesmo tempo espera e depois fecha esta
+  -- presença também (não sobra ninguém marcado numa sede fechada).
+  perform 1 from public.aberturas_sede a
+   where a.fechada_em is null and a.aberta_em >= public.inicio_de_hoje()
+   for update;
+  if not found then
     raise exception 'A sede está fechada' using errcode = 'P0002';
   end if;
 
@@ -253,10 +255,11 @@ begin
     raise exception 'Você não está marcado como na sede' using errcode = 'P0002';
   end if;
 
-  -- true = não sobrou ninguém marcado hoje (o site pergunta se a pessoa trancou).
+  -- true = não sobrou ninguém ativo marcado hoje (o site pergunta se a pessoa trancou).
   return not exists (
     select 1 from public.presenca_sede p
-    where p.saida is null and p.entrada >= public.inicio_de_hoje()
+    join public.membros m on m.id = p.membro_id
+    where p.saida is null and p.entrada >= public.inicio_de_hoje() and m.ativo
   );
 end;
 $$;
@@ -290,3 +293,20 @@ comment on function public.abrir_sede() is 'Abre a sede (quem abre fica presente
 comment on function public.fechar_sede() is 'Fecha a sede e tira todos da presença. Erro se já estiver fechada.';
 comment on function public.marcar_na_sede() is 'Marca quem chama como na sede; só com a sede aberta.';
 comment on function public.desmarcar_na_sede() is 'Desmarca quem chama da sede; devolve true se era a última pessoa.';
+
+
+-- 9. Carga inicial (o horas-prod já está em uso) -------------------------------------
+-- Quem já estava marcado hoje quando esta migração rodar estava numa sede aberta: a
+-- sede abre em nome de quem chegou primeiro, na hora em que chegou. Sem ninguém
+-- marcado, a sede começa fechada.
+
+insert into public.aberturas_sede (aberta_por, aberta_em)
+select p.membro_id, p.entrada
+from public.presenca_sede p
+join public.membros m on m.id = p.membro_id
+where p.saida is null
+  and p.entrada >= public.inicio_de_hoje()
+  and m.ativo
+  and not exists (select 1 from public.aberturas_sede a where a.fechada_em is null)
+order by p.entrada
+limit 1;
