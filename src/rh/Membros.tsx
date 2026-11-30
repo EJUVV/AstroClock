@@ -163,7 +163,6 @@ function CadastroMembro({
   )
 }
 
-
 function TrocaSetor({
   membro,
   onFechar,
@@ -250,8 +249,6 @@ function TrocaSetor({
   )
 }
 
-
-
 // Setores sem diretor e diretores sem setor: o que falta cadastrar nas diretorias.
 function AvisosDiretorias({ membros, situacao }: { membros: Membro[]; situacao: SituacaoSetor[] }) {
   const vagos = situacao.filter((s) => !s.diretor).map((s) => s.setor)
@@ -282,10 +279,9 @@ function Membros() {
   const [texto, setTexto] = useState('')
   const [setor, setSetor] = useState('todos')
   const [status, setStatus] = useState('ativos')
-   const [cadastroAberto, setCadastroAberto] = useState(false)
+  const [cadastroAberto, setCadastroAberto] = useState(false)
   const [desativando, setDesativando] = useState<Membro | null>(null)
   const [trocando, setTrocando] = useState<Membro | null>(null)
-
 
   useEffect(() => {
     if (params.get('busca')) busca.current?.focus()
@@ -410,7 +406,7 @@ function Membros() {
                                 <DropdownMenuItem onSelect={() => navigate(`/rh/membros/${m.id}`)}>
                                   <EyeIcon /> Ver detalhe
                                 </DropdownMenuItem>
-                                                                {corrigeRegistros(perfil) && (
+                                {corrigeRegistros(perfil) && (
                                   <>
                                     {/* O rh só troca quem é membro ou rh. Diretores, só o diretor do RH. */}
                                     <DropdownMenuItem
@@ -424,7 +420,6 @@ function Membros() {
                                     </DropdownMenuItem>
                                   </>
                                 )}
-
                               </DropdownMenuGroup>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -447,14 +442,13 @@ function Membros() {
         onCadastrado={() => setVersao((v) => v + 1)}
       />
 
-            <TrocaSetor
+      <TrocaSetor
         membro={trocando}
         onFechar={() => setTrocando(null)}
         setores={carga.atual?.[1] ?? []}
         setorDiretoria={setorDiretoria}
         onTrocado={() => setVersao((v) => v + 1)}
       />
-
 
       <ConfirmDialog
         aberto={desativando !== null}
