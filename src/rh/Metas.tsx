@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BuildingIcon, CalendarClockIcon, LockIcon, SigmaIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { alterarMetas, listarMetas, metasAtuais } from '@/compartilhado/api/rh'
+import { alterarMetas, cancelarMeta, listarMetas, metasAtuais } from '@/compartilhado/api/rh'
 import { formatarHoras, rotuloSemana, semanaAtual, somarDias } from '@/compartilhado/datas'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { EstadoVazio } from '@/compartilhado/ui/EstadoVazio'
@@ -43,6 +43,18 @@ function Metas() {
       setEnviando(false)
     }
   }
+
+    async function cancelar(vigenteDesde: string) {
+    if (!window.confirm(`Cancelar a meta da semana de ${rotuloSemana(vigenteDesde)}?`)) return
+    try {
+      await cancelarMeta(vigenteDesde)
+      toast.success('Meta cancelada', { description: 'A meta anterior volta a valer.' })
+      setVersao((v) => v + 1)
+    } catch (e) {
+      toast.error((e as Error).message)
+    }
+  }
+
 
   const hojeSemana = semanaAtual()
 
@@ -102,10 +114,16 @@ function Metas() {
                             </span>
                             {ehAtual && <StatusPill tom="sucesso">Vigente</StatusPill>}
                             {futura && (
-                              <StatusPill tom="roxo">
-                                <CalendarClockIcon /> Programada
-                              </StatusPill>
+                              <>
+                                <StatusPill tom="roxo">
+                                  <CalendarClockIcon /> Programada
+                                </StatusPill>
+                                <Button variant="ghost" size="sm" className="text-destructive" onClick={() => void cancelar(m.vigenteDesde)}>
+                                  Cancelar
+                                </Button>
+                              </>
                             )}
+
                             {!ehAtual && !futura && <StatusPill tom="neutro">Anterior</StatusPill>}
                           </div>
                           <p className="text-xs text-muted-foreground">A partir da semana de {rotuloSemana(m.vigenteDesde)}</p>

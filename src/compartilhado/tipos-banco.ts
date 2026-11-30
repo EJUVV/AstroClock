@@ -1,5 +1,6 @@
 // Gerado a partir do banco horas-dev (supabase gen types). Não edite à mão:
 // depois de mudar tabelas, gere de novo com `npx supabase gen types typescript --linked`.
+
 export type Json =
   | string
   | number
@@ -41,6 +42,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      aberturas_sede: {
+        Row: {
+          aberta_em: string
+          aberta_por: string
+          fechada_em: string | null
+          fechada_por: string | null
+          id: string
+        }
+        Insert: {
+          aberta_em?: string
+          aberta_por: string
+          fechada_em?: string | null
+          fechada_por?: string | null
+          id?: string
+        }
+        Update: {
+          aberta_em?: string
+          aberta_por?: string
+          fechada_em?: string | null
+          fechada_por?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aberturas_sede_aberta_por_fkey"
+            columns: ["aberta_por"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aberturas_sede_fechada_por_fkey"
+            columns: ["fechada_por"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aparelhos_notificacao: {
+        Row: {
+          auth: string
+          criado_em: string
+          endpoint: string
+          id: string
+          membro_id: string
+          p256dh: string
+          usado_em: string
+        }
+        Insert: {
+          auth: string
+          criado_em?: string
+          endpoint: string
+          id?: string
+          membro_id: string
+          p256dh: string
+          usado_em?: string
+        }
+        Update: {
+          auth?: string
+          criado_em?: string
+          endpoint?: string
+          id?: string
+          membro_id?: string
+          p256dh?: string
+          usado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aparelhos_notificacao_membro_id_fkey"
+            columns: ["membro_id"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auditoria: {
         Row: {
           acao: string
@@ -124,6 +202,56 @@ export type Database = {
             columns: ["setor_id"]
             isOneToOne: true
             referencedRelation: "setores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fila_notificacoes: {
+        Row: {
+          chave: string
+          corpo: string
+          criada_em: string
+          enviada_em: string | null
+          id: string
+          membro_id: string
+          pegada_em: string | null
+          tentativas: number
+          tipo: string
+          titulo: string
+          url: string
+        }
+        Insert: {
+          chave: string
+          corpo: string
+          criada_em?: string
+          enviada_em?: string | null
+          id?: string
+          membro_id: string
+          pegada_em?: string | null
+          tentativas?: number
+          tipo: string
+          titulo: string
+          url: string
+        }
+        Update: {
+          chave?: string
+          corpo?: string
+          criada_em?: string
+          enviada_em?: string | null
+          id?: string
+          membro_id?: string
+          pegada_em?: string | null
+          tentativas?: number
+          tipo?: string
+          titulo?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fila_notificacoes_membro_id_fkey"
+            columns: ["membro_id"]
+            isOneToOne: false
+            referencedRelation: "membros"
             referencedColumns: ["id"]
           },
         ]
@@ -290,6 +418,7 @@ export type Database = {
       metas: {
         Row: {
           alterado_por: string | null
+          cancelada: boolean
           criado_em: string
           horas_sede: number
           horas_total: number
@@ -298,6 +427,7 @@ export type Database = {
         }
         Insert: {
           alterado_por?: string | null
+          cancelada?: boolean
           criado_em?: string
           horas_sede: number
           horas_total: number
@@ -306,6 +436,7 @@ export type Database = {
         }
         Update: {
           alterado_por?: string | null
+          cancelada?: boolean
           criado_em?: string
           horas_sede?: number
           horas_total?: number
@@ -316,6 +447,29 @@ export type Database = {
           {
             foreignKeyName: "metas_alterado_por_fkey"
             columns: ["alterado_por"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificacoes_desligadas: {
+        Row: {
+          membro_id: string
+          tipo: string
+        }
+        Insert: {
+          membro_id: string
+          tipo: string
+        }
+        Update: {
+          membro_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_desligadas_membro_id_fkey"
+            columns: ["membro_id"]
             isOneToOne: false
             referencedRelation: "membros"
             referencedColumns: ["id"]
@@ -514,7 +668,6 @@ export type Database = {
       }
     }
     Functions: {
-      abrir_sede: { Args: never; Returns: undefined }
       abaixo_da_meta: {
         Args: { p_semana: string; p_setor?: string }
         Returns: {
@@ -533,6 +686,7 @@ export type Database = {
           setor: string
         }[]
       }
+      abrir_sede: { Args: never; Returns: undefined }
       ajuste_da_semana: {
         Args: { p_membro_id: string; p_semana: string }
         Returns: {
@@ -563,10 +717,15 @@ export type Database = {
           id: string
         }[]
       }
+      apagar_aparelho_vencido: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
       atribuir_diretoria: {
         Args: { p_membro_id: string; p_setor: string }
         Returns: undefined
       }
+      cancelar_meta: { Args: { p_vigente_desde: string }; Returns: undefined }
       cancelar_registro_de_membro: {
         Args: { p_id: string; p_motivo: string }
         Returns: {
@@ -589,6 +748,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      chamar_envio: { Args: never; Returns: undefined }
+      chamar_envio_se_pendente: { Args: never; Returns: undefined }
       criar_registro_de_membro: {
         Args: {
           p_descricao: string
@@ -618,7 +779,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      definir_minha_foto: { Args: { p_caminho: string | null }; Returns: string | null }
+      definir_minha_foto: { Args: { p_caminho: string }; Returns: string }
       desmarcar_na_sede: { Args: never; Returns: boolean }
       dirige_rh: { Args: { p_membro_id: string }; Returns: boolean }
       editar_registro_de_membro: {
@@ -663,14 +824,25 @@ export type Database = {
       }
       encerrar_cronometros_esquecidos: { Args: never; Returns: number }
       encerrar_presencas_de_ontem: { Args: never; Returns: number }
+      enfileirar_notificacao: {
+        Args: {
+          p_chave: string
+          p_corpo: string
+          p_membro: string
+          p_tipo: string
+          p_titulo: string
+          p_url: string
+        }
+        Returns: boolean
+      }
       estou_na_sede: { Args: never; Returns: boolean }
       exigir_rh_com_motivo: { Args: { p_motivo: string }; Returns: undefined }
       fechar_sede: { Args: never; Returns: undefined }
       fotos_dos_membros: {
         Args: { p_ids?: string[] }
         Returns: {
-          foto_caminho: string | null
-          foto_google: string | null
+          foto_caminho: string
+          foto_google: string
           membro_id: string
         }[]
       }
@@ -701,6 +873,11 @@ export type Database = {
         }[]
       }
       inicio_de_hoje: { Args: never; Returns: string }
+      ligar_notificacao: {
+        Args: { p_ligada: boolean; p_tipo: string }
+        Returns: undefined
+      }
+      marcar_enviadas: { Args: { p_ids: string[] }; Returns: undefined }
       marcar_na_sede: { Args: never; Returns: undefined }
       medias_da_semana: {
         Args: { p_semana: string; p_setor?: string }
@@ -755,6 +932,25 @@ export type Database = {
           diretor_nome: string
           eh_rh: boolean
           setor: string
+        }[]
+      }
+      minhas_notificacoes: {
+        Args: never
+        Returns: {
+          ligada: boolean
+          tipo: string
+        }[]
+      }
+      pegar_para_envio: {
+        Args: { p_limite?: number }
+        Returns: {
+          auth: string
+          corpo: string
+          endpoint: string
+          fila_id: string
+          p256dh: string
+          titulo: string
+          url: string
         }[]
       }
       percentual_da_semana: {
@@ -865,6 +1061,11 @@ export type Database = {
           setor_id: string
         }[]
       }
+      registrar_aparelho: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
+      }
+      remover_aparelho: { Args: { p_endpoint: string }; Returns: undefined }
       remover_diretoria: { Args: { p_setor: string }; Returns: undefined }
       responder_requerimento: {
         Args: { p_aprovar: boolean; p_id: string; p_motivo?: string }

@@ -63,7 +63,8 @@ export async function trocarMinhaFoto(arquivo: File): Promise<void> {
 // Tira a foto escolhida: a pessoa volta a aparecer com a foto do Google (ou com as iniciais).
 export async function voltarParaFotoDoGoogle(): Promise<void> {
   if (loginFalso) return falso.voltarParaFotoDoGoogle()
-  const { data: antigo, error } = await supabase.rpc('definir_minha_foto', { p_caminho: null })
+// O banco aceita null (apaga a foto), mas o gerador de tipos não marca parâmetros de função como opcionais.
+const { data: antigo, error } = await supabase.rpc('definir_minha_foto', { p_caminho: null as unknown as string })
   if (error) throw erroDoBanco(error)
   await apagarArquivo(antigo)
 }
