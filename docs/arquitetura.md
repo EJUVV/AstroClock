@@ -76,7 +76,7 @@ VITE_LOGIN_FALSO=    # true: login de demonstração, sem Google
 
 Na Vercel (projeto `astro-clock`, time ejuvv), o site de protótipo usa `VITE_MOSTRAR_DEMO=true` e `VITE_LOGIN_FALSO=true` (criada em 10/11/2026). O site de produção do piloto terá as duas vazias e as chaves do `horas-prod`.
 
-Para as notificações, o site também usa `VITE_VAPID_PUBLICA` (chave pública VAPID, a mesma que está na função; é segura para o front).
+Para as notificações, o site também usa `VITE_VAPID_PUBLICA` (chave pública VAPID, a mesma que está na função; é segura para o front) e `VITE_NOTIFICACOES=true`, que mostra o bloco Notificações no login real (`temNotificacoes` em `src/compartilhado/recursos.ts`). Enquanto a `notificacoes_base` não estiver no `horas-prod`, essa variável fica só no site de teste.
 
 **Segredos da função `enviar-notificacoes`** (definidos em cada projeto com `npx supabase secrets set`, nunca commitados; `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase já fornece):
 
