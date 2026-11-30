@@ -514,6 +514,7 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_sede: { Args: never; Returns: undefined }
       abaixo_da_meta: {
         Args: { p_semana: string; p_setor?: string }
         Returns: {
@@ -618,7 +619,7 @@ export type Database = {
         }
       }
       definir_minha_foto: { Args: { p_caminho: string | null }; Returns: string | null }
-      desmarcar_na_sede: { Args: never; Returns: undefined }
+      desmarcar_na_sede: { Args: never; Returns: boolean }
       dirige_rh: { Args: { p_membro_id: string }; Returns: boolean }
       editar_registro_de_membro: {
         Args: {
@@ -664,6 +665,7 @@ export type Database = {
       encerrar_presencas_de_ontem: { Args: never; Returns: number }
       estou_na_sede: { Args: never; Returns: boolean }
       exigir_rh_com_motivo: { Args: { p_motivo: string }; Returns: undefined }
+      fechar_sede: { Args: never; Returns: undefined }
       fotos_dos_membros: {
         Args: { p_ids?: string[] }
         Returns: {
@@ -923,6 +925,16 @@ export type Database = {
         }[]
       }
       setores_que_dirijo: { Args: never; Returns: string[] }
+      situacao_da_sede: {
+        Args: never
+        Returns: {
+          aberta: boolean
+          aberta_em: string
+          aberta_por_nome: string
+          fechada_em: string
+          fechada_por_nome: string
+        }[]
+      }
       situacao_dos_setores: {
         Args: never
         Returns: {

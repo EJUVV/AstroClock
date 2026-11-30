@@ -4,6 +4,7 @@ import {
   BuildingIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DoorOpenIcon,
   LaptopIcon,
   MapPinIcon,
   MapPinOffIcon,
@@ -45,6 +46,7 @@ import { cn } from '@/compartilhado/ui/utils'
 import { CartaoCronometro } from './CartaoCronometro'
 import { frasePosicao } from './frasePosicao.ts'
 import { temSede } from '@/compartilhado/recursos'
+import { FraseSede } from './FraseSede'
 import { usePresenca } from './usePresenca'
 
 type Carga<T> = Carregamento<T> & { recarregar: () => void }
@@ -149,12 +151,19 @@ function GradeDoMes({ selecionada, onSelecionar, dica }: { selecionada: string; 
 }
 
 function CartaoSede({ comBotao = true }: { comBotao?: boolean }) {
-  const { naSede, enviando, alternar } = usePresenca()
-  const carga = useCarregar(() => quemEstaNaSede(), [naSede], 60_000)
+  const { naSede, sede, enviando, alternar, abrir } = usePresenca()
+  const carga = useCarregar(() => quemEstaNaSede(), [naSede, sede?.aberta], 60_000)
+  const aberta = sede?.aberta ?? false
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Quem está na sede agora</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <span className={aberta ? 'size-2.5 rounded-full bg-sucesso' : 'size-2.5 rounded-full bg-perigo'} aria-hidden />
+          {sede === null ? 'Sede' : aberta ? 'Sede aberta' : 'Sede fechada'}
+        </CardTitle>
+        <CardDescription>
+          <FraseSede sede={sede} />
+        </CardDescription>
         <CardAction>
           <Button variant="link" size="sm" asChild>
             <Link to="/membro/sede">Ver todos</Link>
@@ -165,7 +174,7 @@ function CartaoSede({ comBotao = true }: { comBotao?: boolean }) {
         <Carregavel
           carga={carga}
           esqueleto={<Skeleton className="h-14 rounded-2xl" />}
-          vazio={{ titulo: 'Ninguém na sede agora' }}
+          vazio={{ titulo: aberta ? 'Ninguém lá agora' : 'Ninguém na sede' }}
           ehVazio={(d) => d.length === 0}
         >
           {(lista) => (
@@ -184,12 +193,17 @@ function CartaoSede({ comBotao = true }: { comBotao?: boolean }) {
             </div>
           )}
         </Carregavel>
-        {comBotao && (
-          <Button size="lg" variant={naSede ? 'outline' : 'default'} onClick={() => void alternar()} disabled={enviando || naSede === null}>
-            {naSede ? <MapPinOffIcon data-icon="inline-start" /> : <MapPinIcon data-icon="inline-start" />}
-            {naSede ? 'Saí da sede' : 'Estou na sede'}
-          </Button>
-        )}
+        {comBotao &&
+          (aberta || sede === null ? (
+            <Button size="lg" variant={naSede ? 'outline' : 'default'} onClick={() => void alternar()} disabled={enviando || naSede === null}>
+              {naSede ? <MapPinOffIcon data-icon="inline-start" /> : <MapPinIcon data-icon="inline-start" />}
+              {naSede ? 'Saí da sede' : 'Estou na sede'}
+            </Button>
+          ) : (
+            <Button size="lg" onClick={() => void abrir()} disabled={enviando}>
+              <DoorOpenIcon data-icon="inline-start" /> Abri a sede
+            </Button>
+          ))}
       </CardContent>
     </Card>
   )

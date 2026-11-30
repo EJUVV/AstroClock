@@ -1,56 +1,121 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { MapPinIcon, MapPinOffIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { desmarcarNaSede, estouNaSede, marcarNaSede } from '@/compartilhado/api/presenca'
+import { abrirSede, desmarcarNaSede, estouNaSede, fecharSede, marcarNaSede, situacaoDaSede } from '@/compartilhado/api/presenca'
 import { temSede } from '@/compartilhado/recursos'
+import type { SituacaoSede } from '@/compartilhado/tipos'
+import { ConfirmDialog } from '@/compartilhado/ui/ConfirmDialog'
 import { Button } from '@/compartilhado/ui/shadcn/button'
 
 interface Presenca {
   naSede: boolean | null
+  sede: SituacaoSede | null // aberta ou fechada, por quem e quando (seção 13)
   enviando: boolean
+  // "Estou na sede" / "Saí da sede". Com a sede fechada, pergunta se foi a pessoa que abriu;
+  // se era a última a sair, pergunta se ela trancou.
   alternar: () => Promise<void>
-  // Lê de novo no banco (outra aba, virada do dia ou o lembrete de "Saí da sede" mudaram o estado).
+  abrir: () => Promise<void>
+  fechar: () => Promise<void>
+  // Lê de novo no banco (outra aba, virada do dia ou outra pessoa abriu/fechou a sede).
   atualizar: () => void
 }
 
 const ContextoPresenca = createContext<Presenca | null>(null)
 
 // Presença na sede em tempo real: não registra horas, só avisa os outros membros.
-// Fica num contexto para o botão do topo e a aba Sede mostrarem o mesmo estado.
+// Fica num contexto para o botão do topo, o Início e a aba Sede mostrarem o mesmo estado.
 export function ProvedorPresenca({ children }: { children: ReactNode }) {
   const [naSede, setNaSede] = useState<boolean | null>(null)
+  const [sede, setSede] = useState<SituacaoSede | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [perguntarSeAbriu, setPerguntarSeAbriu] = useState(false)
+  const [perguntarSeTrancou, setPerguntarSeTrancou] = useState(false)
 
   const atualizar = useCallback(() => {
     if (!temSede) return
     estouNaSede()
       .then(setNaSede)
       .catch(() => setNaSede(false))
+    situacaoDaSede()
+      .then(setSede)
+      .catch(() => setSede(null))
   }, [])
 
   useEffect(atualizar, [atualizar])
 
-  const alternar = useCallback(async () => {
-    setEnviando(true)
-    try {
-      if (naSede) {
-        await desmarcarNaSede()
-        setNaSede(false)
-        toast.success('Você saiu da sede')
-      } else {
-        await marcarNaSede()
-        setNaSede(true)
-        toast.success('Agora todos veem que você está na sede')
+  // Envolve uma ação: mostra o erro em português e volta a ler o banco.
+  const acao = useCallback(
+    async (fazer: () => Promise<void>) => {
+      setEnviando(true)
+      try {
+        await fazer()
+      } catch (e) {
+        toast.error((e as Error).message)
+      } finally {
+        setEnviando(false)
+        atualizar()
       }
-    } catch (e) {
-      toast.error((e as Error).message)
-      atualizar() // o botão volta a mostrar o que está no banco
-    } finally {
-      setEnviando(false)
-    }
-  }, [naSede, atualizar])
+    },
+    [atualizar],
+  )
 
-  return <ContextoPresenca.Provider value={{ naSede, enviando, alternar, atualizar }}>{children}</ContextoPresenca.Provider>
+  const abrir = useCallback(
+    () =>
+      acao(async () => {
+        await abrirSede()
+        toast.success('Sede aberta. Agora todos veem que você está lá')
+      }),
+    [acao],
+  )
+
+  const fechar = useCallback(
+    () =>
+      acao(async () => {
+        await fecharSede()
+        toast.success('Sede fechada')
+      }),
+    [acao],
+  )
+
+  const alternar = useCallback(async () => {
+    if (naSede) {
+      await acao(async () => {
+        const eraAUltima = await desmarcarNaSede()
+        toast.success('Você saiu da sede')
+        if (eraAUltima) setPerguntarSeTrancou(true)
+      })
+    } else if (sede && !sede.aberta) {
+      setPerguntarSeAbriu(true)
+    } else {
+      await acao(async () => {
+        await marcarNaSede()
+        toast.success('Agora todos veem que você está na sede')
+      })
+    }
+  }, [naSede, sede, acao])
+
+  return (
+    <ContextoPresenca.Provider value={{ naSede, sede, enviando, alternar, abrir, fechar, atualizar }}>
+      {children}
+      <ConfirmDialog
+        aberto={perguntarSeAbriu}
+        onAbertoChange={setPerguntarSeAbriu}
+        titulo="A sede está fechada"
+        descricao="Foi você que abriu a sede agora? Todos vão ver que ela está aberta e que você está lá."
+        confirmar="Sim, abri a sede"
+        onConfirmar={abrir}
+      />
+      <ConfirmDialog
+        aberto={perguntarSeTrancou}
+        onAbertoChange={setPerguntarSeTrancou}
+        titulo="Você trancou a sede?"
+        descricao="Você era a última pessoa lá. Se trancou, a sede aparece como fechada para todos. Se ela continua aberta (por exemplo, quem abriu foi almoçar), escolha a outra opção."
+        confirmar="Sim, fechei a sede"
+        cancelar="Não, continua aberta"
+        onConfirmar={fechar}
+      />
+    </ContextoPresenca.Provider>
+  )
 }
 
 export function usePresenca(): Presenca {

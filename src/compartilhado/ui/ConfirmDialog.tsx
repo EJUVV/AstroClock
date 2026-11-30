@@ -16,6 +16,7 @@ export function ConfirmDialog({
   titulo,
   descricao,
   confirmar,
+  cancelar = 'Voltar',
   perigoso,
   onConfirmar,
 }: {
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   titulo: string
   descricao: string
   confirmar: string
+  cancelar?: string
   perigoso?: boolean
   onConfirmar: () => Promise<void>
 }) {
@@ -47,7 +49,7 @@ export function ConfirmDialog({
           <AlertDialogDescription>{descricao}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={enviando}>Voltar</AlertDialogCancel>
+          <AlertDialogCancel disabled={enviando}>{cancelar}</AlertDialogCancel>
           <AlertDialogAction
             variant={perigoso ? 'destructive' : 'default'}
             disabled={enviando}
