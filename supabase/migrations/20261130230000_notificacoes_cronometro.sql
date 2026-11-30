@@ -7,7 +7,8 @@
 -- Migração nova, depois da notificacoes_base (não muda a base, só acrescenta).
 --
 --   1. O limite do cronômetro (hoje 10h) vira a função limite_do_cronometro(),
---      usada pelo corte ao parar, pela tarefa que encerra os esquecidos e pelo
+--      usada pelo corte ao parar, pela edição de um cronômetro já parado
+--      (registros_regras_do_site), pela tarefa que encerra os esquecidos e pelo
 --      aviso 5. O corte continua igual.
 --   2. Gatilho registros_avisar_cronometro em registros:
 --        - cronômetro ligado (origem cronometro, sem fim, não cancelado):
@@ -26,8 +27,8 @@
 --      limite para quem tem cronômetro (membro e rh); cronômetro para revisar
 --      para quem revisa. ligar_notificacao já valida por ela.
 -- Avisos 4 e 5 só para quem tem cronômetro (perfil_tem_meta: membro e rh).
--- Internas: limite_do_cronometro (também roda no gatilho do corte, que roda como
--- quem para o cronômetro pelo site, por isso o authenticated executa),
+-- Internas: limite_do_cronometro (também roda nos gatilhos do corte e das regras
+-- do site, que rodam como quem mexe pelo site, por isso o authenticated executa),
 -- avisos_com_horario e o gatilho registros_avisar_cronometro.
 -- Depende da 20261130210000_notificacoes_base: aplique antes.
 -- =============================================================================
@@ -57,10 +58,11 @@ as $$
 $$;
 
 comment on function public.limite_do_cronometro() is
-  'O limite do cronômetro (hoje 10h): o corte ao parar, a tarefa que encerra os esquecidos e o aviso 5 usam esta função.';
+  'O limite do cronômetro (hoje 10h): o corte ao parar, a edição de um cronômetro já parado, a tarefa que encerra os esquecidos e o aviso 5 usam esta função.';
 
--- O gatilho do corte (registros_ao_parar_cronometro) roda como quem para o
--- cronômetro pelo site: o authenticated precisa executar.
+-- Os gatilhos do corte (registros_ao_parar_cronometro) e das regras do site
+-- (registros_regras_do_site) rodam como quem mexe pelo site: o authenticated
+-- precisa executar.
 revoke execute on function public.limite_do_cronometro() from public, anon;
 grant execute on function public.limite_do_cronometro() to authenticated;
 
@@ -136,6 +138,93 @@ comment on function public.encerrar_cronometros_esquecidos() is
   'Encerra os cronômetros ligados há mais que o limite (limite_do_cronometro, hoje 10h): ficam com o limite e em revisão. Roda pelo pg_cron a cada 5 minutos.';
 
 revoke all on function public.encerrar_cronometros_esquecidos() from public, anon, authenticated;
+
+-- 1.3 Regras do site: a mesma da 20261119111000, só com o limite vindo de
+--     limite_do_cronometro() (editar um cronômetro já parado para mais que o
+--     limite). O gatilho registros_regras_do_site continua o mesmo.
+create or replace function public.registros_regras_do_site()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  hoje    constant date := (now() at time zone 'America/Sao_Paulo')::date;
+  parando boolean;
+begin
+  if current_user <> 'authenticated' then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.cancelado or new.precisa_revisao then
+      raise exception 'Registro novo não pode nascer cancelado ou em revisão.'
+        using errcode = '23514';
+    end if;
+    if new.origem = 'cronometro'
+       and (new.fim is not null
+            or new.inicio not between now() - interval '5 minutes' and now() + interval '1 minute')
+    then
+      raise exception 'O cronômetro começa agora e sem fim.' using errcode = '23514';
+    end if;
+    if new.origem = 'cronometro' and new.descricao !~ '\S' then
+      raise exception 'A descrição é obrigatória.' using errcode = '23514';
+    end if;
+    if new.fim > now() + interval '1 minute' then
+      raise exception 'O fim não pode ser no futuro.' using errcode = '23514';
+    end if;
+    if (new.inicio at time zone 'America/Sao_Paulo')::date not between hoje - 7 and hoje then
+      raise exception 'Só dá para lançar horas de hoje até 7 dias atrás. Para outras datas, peça ao RH.'
+        using errcode = '23514';
+    end if;
+    return new;
+  end if;
+
+  -- UPDATE
+  if old.cancelado then
+    raise exception 'Registro cancelado não pode mais ser alterado.' using errcode = '23514';
+  end if;
+  if old.fim is not null and new.fim is null then
+    raise exception 'Registro encerrado não volta a ficar ligado.' using errcode = '23514';
+  end if;
+  if old.precisa_revisao and not new.precisa_revisao then
+    raise exception 'Só o RH tira um cronômetro da revisão.' using errcode = '42501';
+  end if;
+
+  parando := new.origem = 'cronometro' and old.fim is null and new.fim is not null;
+
+  if parando then
+    -- o fim (hora do servidor), o teto do limite e a meia-noite são do gatilho 1.1
+    if new.inicio is distinct from old.inicio then
+      raise exception 'Ao parar o cronômetro, o início não muda.' using errcode = '23514';
+    end if;
+  else
+    if old.criado_em < now() - interval '7 days' then
+      raise exception 'Só dá para alterar ou cancelar até 7 dias depois de lançar. Depois disso, peça ao RH.'
+        using errcode = '23514';
+    end if;
+    if new.inicio is distinct from old.inicio
+       and (new.inicio at time zone 'America/Sao_Paulo')::date not between hoje - 7 and hoje
+    then
+      raise exception 'Só dá para lançar horas de hoje até 7 dias atrás. Para outras datas, peça ao RH.'
+        using errcode = '23514';
+    end if;
+    if new.fim is distinct from old.fim and new.fim > now() + interval '1 minute' then
+      raise exception 'O fim não pode ser no futuro.' using errcode = '23514';
+    end if;
+    -- editar um cronômetro já parado para mais que o limite: fica com o limite e vai para revisão
+    if new.origem = 'cronometro' and new.fim is not null
+       and new.fim - new.inicio > public.limite_do_cronometro()
+    then
+      new.fim := new.inicio + public.limite_do_cronometro();
+      new.precisa_revisao := true;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.registros_regras_do_site() from public, anon, authenticated;
 
 
 -- 2. Avisos na hora: gatilho em registros -------------------------------------------

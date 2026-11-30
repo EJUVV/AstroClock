@@ -70,6 +70,15 @@ begin
   assert public.limite_do_cronometro() = interval '10 hours',
     format('o limite do cronômetro deveria ser 10h (%s)', public.limite_do_cronometro());
 
+  -- O limite muda só lá: nenhuma outra função do banco tem as 10h escritas.
+  select string_agg(p.proname, ', ' order by p.proname) into v_lista
+    from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace
+   where ns.nspname = 'public' and p.prokind = 'f'
+     and p.proname <> 'limite_do_cronometro'
+     and pg_get_functiondef(p.oid) like '%''10 hours''%';
+  assert v_lista is null,
+    format('estas funções ainda têm as 10h escritas em vez de limite_do_cronometro(): %s', v_lista);
+
   ---------------------------------------------------------------------------
   -- 2. Caio liga o cronômetro pelo site: aviso 4 "ao ligar" para ele
   ---------------------------------------------------------------------------
@@ -247,6 +256,31 @@ begin
    where f.membro_id = any (todos) and f.chave = 'cronometro_revisao:' || r.id;
   assert v_lista = 'Dora Zz, Pedro Zz, Rita Zz',
     format('o cronômetro esquecido deveria ir para revisão de Dora, Pedro e Rita (foi para %s)', v_lista);
+
+  ---------------------------------------------------------------------------
+  -- 8b. Caio edita pelo site um cronômetro já parado para 12h: fica com o
+  --     limite (limite_do_cronometro) e vai para revisão; os avisos 5 e 10 saem
+  ---------------------------------------------------------------------------
+  insert into public.registros (membro_id, inicio, fim, local, descricao, origem)
+    values (c_caio, ((hoje - 5) + time '08:00') at time zone 'America/Sao_Paulo',
+            ((hoje - 5) + time '10:00') at time zone 'America/Sao_Paulo', 'online', 'zz editado', 'cronometro')
+    returning * into r;
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.cron.caio@ejuvv.com"}', true);
+  update public.registros set fim = r.inicio + interval '12 hours' where id = r.id;
+  perform set_config('role', 'postgres', true);
+
+  select x.* into r from public.registros x where x.id = r.id;
+  assert r.fim = r.inicio + public.limite_do_cronometro() and r.precisa_revisao,
+    format('editar um cronômetro parado para 12h deveria ficar com o limite e ir para revisão (%s)', r.fim - r.inicio);
+  select count(*) into n from public.fila_notificacoes f
+   where f.membro_id = c_caio and f.chave = 'cronometro_limite:' || r.id || ':revisao';
+  assert n = 1, 'a edição que passa do limite deveria avisar o Caio';
+  select string_agg(m.nome, ', ' order by m.nome) into v_lista
+    from public.fila_notificacoes f join public.membros m on m.id = f.membro_id
+   where f.membro_id = any (todos) and f.chave = 'cronometro_revisao:' || r.id;
+  assert v_lista = 'Dora Zz, Pedro Zz, Rita Zz',
+    format('a edição que passa do limite deveria ir para revisão de Dora, Pedro e Rita (foi para %s)', v_lista);
 
   ---------------------------------------------------------------------------
   -- 9. Configurações: cada um vê só os avisos que pode receber
