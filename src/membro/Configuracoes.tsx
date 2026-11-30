@@ -10,6 +10,7 @@ import { nomeDoCargo } from '@/compartilhado/perfis'
 import { useSessao } from '@/compartilhado/ui/RotaProtegida'
 import { Button } from '@/compartilhado/ui/shadcn/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/compartilhado/ui/shadcn/card'
+import { CartaoNotificacoes } from '@/compartilhado/ui/CartaoNotificacoes'
 import { Switch } from '@/compartilhado/ui/shadcn/switch'
 import { SeletorTema } from '@/compartilhado/ui/tema'
 import { useEhDesktop } from '@/compartilhado/ui/useEhDesktop'
@@ -124,6 +125,8 @@ function Configuracoes() {
             </div>
           </CardContent>
         </Card>
+
+        <CartaoNotificacoes />
       </div>
     </>
   )

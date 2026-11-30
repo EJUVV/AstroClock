@@ -1,6 +1,7 @@
 import type { Membro, Perfil } from '../tipos.ts'
 import { supabase } from '../supabase.ts'
 import * as falso from './auth-falso.ts'
+import { desativarNesteAparelho } from './notificacoes.ts'
 
 // Login de demonstração (troca de perfil sem Google) só no site de protótipo.
 export const loginFalso = import.meta.env.VITE_LOGIN_FALSO === 'true'
@@ -32,6 +33,12 @@ export async function entrarComGoogle(): Promise<void> {
 
 export async function sair(): Promise<void> {
   if (loginFalso) return falso.sair()
+  // Este aparelho para de receber os avisos de quem saiu (precisa da sessão, então vem antes do signOut).
+  try {
+    await desativarNesteAparelho()
+  } catch {
+    // Sair nunca falha por causa das notificações.
+  }
   // Mesmo se a rede falhar, a sessão local é apagada e a pessoa volta ao login.
   await supabase.auth.signOut()
   window.location.assign('/')

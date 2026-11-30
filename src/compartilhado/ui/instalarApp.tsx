@@ -43,13 +43,13 @@ export function registrarServiceWorker() {
   }
 }
 
-function jaInstalado(): boolean {
+export function jaInstalado(): boolean {
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return window.matchMedia('(display-mode: standalone)').matches || iosStandalone
 }
 
 // iPhone e iPad não têm o evento: a instalação é pelo menu Compartilhar do Safari.
-function ehIOS(): boolean {
+export function ehIOS(): boolean {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
