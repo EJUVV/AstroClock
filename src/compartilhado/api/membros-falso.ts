@@ -84,6 +84,9 @@ export async function alterarSetor(id: string, setor: string): Promise<void> {
   await atraso()
   const perfil = perfilEfetivoFalso()
   if (perfil !== 'rh' && perfil !== 'diretor_rh') throw new Error('Só o RH pode alterar o setor')
-  if (!setores.includes(setor)) throw new Error('Setor não encontrado')
-  buscarMembro(id).setor = setor
+  const membro = buscarMembro(id)
+  if (setor === SETOR_DIRETORIA) {
+    if (!ehDiretor(membro.perfil)) throw new Error('Só diretores e o presidente ficam no setor Diretoria.')
+  } else if (!setores.includes(setor)) throw new Error('Setor não encontrado')
+  membro.setor = setor
 }
