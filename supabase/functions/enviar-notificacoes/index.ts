@@ -15,6 +15,7 @@ type Linha = {
   endpoint: string;
   p256dh: string;
   auth: string;
+  tipo: string;
 };
 
 const TTL_SEGUNDOS = 3600; // se o aparelho estiver desligado, o aviso vale por 1 hora
@@ -104,7 +105,12 @@ Deno.serve(async (req) => {
           try {
             await webpush.sendNotification(
               { endpoint: l.endpoint, keys: { p256dh: l.p256dh, auth: l.auth } },
-              JSON.stringify({ titulo: l.titulo, corpo: l.corpo, url: l.url }),
+              JSON.stringify({
+                titulo: l.titulo,
+                corpo: l.corpo,
+                url: l.url,
+                tipo: l.tipo,
+              }),
               { TTL: TTL_SEGUNDOS, timeout: TEMPO_LIMITE_MS },
             );
             recebeu++;
