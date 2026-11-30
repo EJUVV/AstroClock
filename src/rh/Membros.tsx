@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { EllipsisVerticalIcon, EyeIcon, PlusIcon, SearchIcon, UserMinusIcon } from 'lucide-react'
+import { ArrowRightLeftIcon, EllipsisVerticalIcon, EyeIcon, PlusIcon, SearchIcon, UserMinusIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { cadastrarMembro, desativarMembro, listarMembros, listarSetores, setorDaDiretoria } from '@/compartilhado/api/membros'
+import { alterarSetor, cadastrarMembro, desativarMembro, listarMembros, listarSetores, setorDaDiretoria } from '@/compartilhado/api/membros'
 import { situacaoDosSetores } from '@/compartilhado/api/diretorias'
 import { hoje } from '@/compartilhado/datas'
 import { corrigeRegistros, ehDiretor, juntarSetores, NOME_PERFIL } from '@/compartilhado/perfis'
@@ -163,6 +163,95 @@ function CadastroMembro({
   )
 }
 
+
+function TrocaSetor({
+  membro,
+  onFechar,
+  setores,
+  setorDiretoria,
+  onTrocado,
+}: {
+  membro: Membro | null
+  onFechar: () => void
+  setores: string[]
+  setorDiretoria: string | null
+  onTrocado: () => void
+}) {
+  const [setor, setSetor] = useState('')
+  const [erro, setErro] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  // O setor Diretoria só aparece para diretores e o presidente. O setor atual não aparece.
+  const opcoes = (membro && setorDiretoria && ehDiretor(membro.perfil) ? [...setores, setorDiretoria] : setores).filter((s) => s !== membro?.setor)
+
+  useEffect(() => {
+    if (membro) {
+      setSetor('')
+      setErro(null)
+    }
+  }, [membro])
+
+  async function salvar() {
+    if (!membro) return
+    if (!setor) {
+      setErro('Escolha o novo setor')
+      return
+    }
+    setEnviando(true)
+    setErro(null)
+    try {
+      await alterarSetor(membro.id, setor)
+      toast.success('Setor alterado', { description: `${membro.nome} agora está em ${setor}.` })
+      onTrocado()
+      onFechar()
+    } catch (e) {
+      setErro((e as Error).message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Dialog open={membro !== null} onOpenChange={(a) => !a && onFechar()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Trocar setor de {membro?.nome}</DialogTitle>
+          <DialogDescription>Setor atual: {membro?.setor}. A troca fica registrada no histórico.</DialogDescription>
+        </DialogHeader>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel>Novo setor</FieldLabel>
+            <Select value={setor} onValueChange={setSetor}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Escolha" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {opcoes.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+          {erro && <FieldError>{erro}</FieldError>}
+        </FieldGroup>
+        <DialogFooter>
+          <Button variant="outline" onClick={onFechar} disabled={enviando}>
+            Voltar
+          </Button>
+          <Button onClick={() => void salvar()} disabled={enviando}>
+            {enviando ? 'Salvando...' : 'Trocar setor'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+
+
 // Setores sem diretor e diretores sem setor: o que falta cadastrar nas diretorias.
 function AvisosDiretorias({ membros, situacao }: { membros: Membro[]; situacao: SituacaoSetor[] }) {
   const vagos = situacao.filter((s) => !s.diretor).map((s) => s.setor)
@@ -193,8 +282,10 @@ function Membros() {
   const [texto, setTexto] = useState('')
   const [setor, setSetor] = useState('todos')
   const [status, setStatus] = useState('ativos')
-  const [cadastroAberto, setCadastroAberto] = useState(false)
+   const [cadastroAberto, setCadastroAberto] = useState(false)
   const [desativando, setDesativando] = useState<Membro | null>(null)
+  const [trocando, setTrocando] = useState<Membro | null>(null)
+
 
   useEffect(() => {
     if (params.get('busca')) busca.current?.focus()
@@ -319,11 +410,21 @@ function Membros() {
                                 <DropdownMenuItem onSelect={() => navigate(`/rh/membros/${m.id}`)}>
                                   <EyeIcon /> Ver detalhe
                                 </DropdownMenuItem>
-                                {corrigeRegistros(perfil) && (
-                                  <DropdownMenuItem variant="destructive" disabled={!m.ativo} onSelect={() => setDesativando(m)}>
-                                    <UserMinusIcon /> Desativar
-                                  </DropdownMenuItem>
+                                                                {corrigeRegistros(perfil) && (
+                                  <>
+                                    {/* O rh só troca quem é membro ou rh. Diretores, só o diretor do RH. */}
+                                    <DropdownMenuItem
+                                      disabled={!m.ativo || (perfil !== 'diretor_rh' && ehDiretor(m.perfil))}
+                                      onSelect={() => setTrocando(m)}
+                                    >
+                                      <ArrowRightLeftIcon /> Trocar setor
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem variant="destructive" disabled={!m.ativo} onSelect={() => setDesativando(m)}>
+                                      <UserMinusIcon /> Desativar
+                                    </DropdownMenuItem>
+                                  </>
                                 )}
+
                               </DropdownMenuGroup>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -345,6 +446,15 @@ function Membros() {
         setorDiretoria={setorDiretoria}
         onCadastrado={() => setVersao((v) => v + 1)}
       />
+
+            <TrocaSetor
+        membro={trocando}
+        onFechar={() => setTrocando(null)}
+        setores={carga.atual?.[1] ?? []}
+        setorDiretoria={setorDiretoria}
+        onTrocado={() => setVersao((v) => v + 1)}
+      />
+
 
       <ConfirmDialog
         aberto={desativando !== null}
