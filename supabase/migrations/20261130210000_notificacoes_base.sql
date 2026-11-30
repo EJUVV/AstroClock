@@ -27,11 +27,23 @@
 -- minhas_notificacoes, ligar_notificacao.
 -- Pela função que envia (service_role): pegar_para_envio, marcar_enviadas,
 -- apagar_aparelho_vencido.
+-- Depende da 20261130120000_sede_aberta (tabela aberturas_sede): aplique antes.
 -- Internas: enfileirar_notificacao, chamar_envio, chamar_envio_se_pendente e o
 -- gatilho aberturas_sede_avisar.
 -- No Vault (o Victor guarda, uma vez por projeto): notificacoes_url (endereço da
 -- função) e notificacoes_segredo (vai no header x-segredo).
 -- =============================================================================
+
+
+-- 0. Guarda: sem a sede_aberta, para aqui com erro claro --------------------------------
+
+do $$
+begin
+  if to_regclass('public.aberturas_sede') is null then
+    raise exception 'Aplique antes a 20261130120000_sede_aberta (falta a tabela public.aberturas_sede).';
+  end if;
+end
+$$;
 
 
 -- 1. Tabelas -------------------------------------------------------------------------
@@ -115,7 +127,7 @@ create extension if not exists pg_net with schema extensions;
 -- 3. Aparelhos (pelo site) -----------------------------------------------------------
 
 -- Registra o aparelho de quem chama. O mesmo navegador usado por outra conta passa
--- a ser de quem registrou por último.
+-- a ser de quem registrou por último. Guarda no máximo 10 aparelhos por pessoa.
 create or replace function public.registrar_aparelho(p_endpoint text, p_p256dh text, p_auth text)
 returns void
 language plpgsql
@@ -136,6 +148,17 @@ begin
          p256dh    = excluded.p256dh,
          auth      = excluded.auth,
          usado_em  = now();
+
+  -- No máximo 10 aparelhos por pessoa: passou disso, sai o usado há mais tempo.
+  delete from public.aparelhos_notificacao a
+   where a.membro_id = eu
+     and a.endpoint <> p_endpoint
+     and a.id not in (
+       select x.id from public.aparelhos_notificacao x
+        where x.membro_id = eu
+        order by (x.endpoint = p_endpoint) desc, x.usado_em desc, x.criado_em desc
+        limit 10
+     );
 end;
 $$;
 
@@ -268,7 +291,7 @@ begin
     select 1 from public.fila_notificacoes f
      where f.enviada_em is null
        and f.tentativas < 5
-       and (f.pegada_em is null or f.pegada_em < now() - interval '2 minutes')
+       and (f.pegada_em is null or f.pegada_em < now() - interval '10 minutes')
   ) then
     perform public.chamar_envio();
   end if;
@@ -281,7 +304,8 @@ $$;
 -- Pega até p_limite avisos esperando envio e devolve uma linha por aparelho da
 -- pessoa. Marca como pegos (pegada_em, tentativas + 1): duas execuções ao mesmo
 -- tempo não pegam o mesmo aviso. Aviso pego e não marcado como enviado volta a
--- ser pego depois de 2 minutos, até 5 tentativas.
+-- ser pego depois de 10 minutos, até 5 tentativas. Aviso de quem não tem mais
+-- aparelho é marcado como enviado (não há para onde mandar) e não volta.
 create or replace function public.pegar_para_envio(p_limite int default 100)
 returns table (fila_id uuid, titulo text, corpo text, url text, endpoint text, p256dh text, auth text)
 language sql
@@ -290,12 +314,16 @@ set search_path = ''
 as $$
   with pegos as (
     update public.fila_notificacoes f
-       set pegada_em = now(), tentativas = f.tentativas + 1
+       set pegada_em  = now(),
+           tentativas = f.tentativas + 1,
+           enviada_em = case
+             when exists (select 1 from public.aparelhos_notificacao a where a.membro_id = f.membro_id)
+             then null else now() end
      where f.id in (
        select x.id from public.fila_notificacoes x
         where x.enviada_em is null
           and x.tentativas < 5
-          and (x.pegada_em is null or x.pegada_em < now() - interval '2 minutes')
+          and (x.pegada_em is null or x.pegada_em < now() - interval '10 minutes')
         order by x.criada_em
         limit p_limite
         for update skip locked
@@ -437,7 +465,7 @@ grant execute on function
 to authenticated;
 
 comment on function public.registrar_aparelho(text, text, text) is
-  'Registra o aparelho (inscrição Web Push) de quem chama. O endpoint passa a ser de quem registrou por último.';
+  'Registra o aparelho (inscrição Web Push) de quem chama. O endpoint passa a ser de quem registrou por último. No máximo 10 por pessoa (sai o usado há mais tempo).';
 comment on function public.remover_aparelho(text) is 'Remove o aparelho de quem chama (ao sair da conta).';
 comment on function public.minhas_notificacoes() is
   'Os avisos que quem chama pode ligar e desligar, e se estão ligados. ''todas'' = o botão geral.';
@@ -450,7 +478,7 @@ comment on function public.chamar_envio() is
 comment on function public.chamar_envio_se_pendente() is
   'Interna. Chama o envio se houver aviso esperando. Roda pelo pg_cron a cada 5 minutos.';
 comment on function public.pegar_para_envio(int) is
-  'Para a função que envia (service_role). Pega avisos esperando envio, uma linha por aparelho, e os marca como pegos.';
+  'Para a função que envia (service_role). Pega avisos esperando envio, uma linha por aparelho, e os marca como pegos. Aviso de quem não tem aparelho vira enviado.';
 comment on function public.marcar_enviadas(uuid[]) is 'Para a função que envia (service_role). Grava enviada_em.';
 comment on function public.apagar_aparelho_vencido(text) is
   'Para a função que envia (service_role). Apaga o aparelho que o serviço de entrega recusou como vencido.';

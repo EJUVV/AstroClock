@@ -204,6 +204,31 @@ begin
   select count(*) into n from public.aparelhos_notificacao a where a.endpoint = 'https://zz/1';
   assert n = 0, 'Ana deveria remover o próprio aparelho';
 
+  -- No máximo 10 aparelhos por pessoa: o 11º apaga o usado há mais tempo.
+  -- Ana já tem https://zz/ana; ele vira o mais antigo e ela ganha mais 9.
+  perform set_config('role', 'postgres', true);
+  update public.aparelhos_notificacao set usado_em = now() - interval '1 day' where endpoint = 'https://zz/ana';
+  insert into public.aparelhos_notificacao (membro_id, endpoint, p256dh, auth, usado_em)
+    select c_ana, 'https://zz/ana-' || i, 'p', 'a', now() - make_interval(hours => i)
+    from generate_series(1, 9) as i;
+
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.notif.ana@ejuvv.com"}', true);
+  perform public.registrar_aparelho('https://zz/ana-3', 'p', 'a');   -- já é dela: não apaga nada
+  perform set_config('role', 'postgres', true);
+  select count(*) into n from public.aparelhos_notificacao a where a.membro_id = c_ana;
+  assert n = 10, format('registrar de novo um aparelho dela não deveria mudar a conta (%s)', n);
+
+  perform set_config('role', 'authenticated', true);
+  perform public.registrar_aparelho('https://zz/ana-novo', 'p', 'a');
+  perform set_config('role', 'postgres', true);
+  select count(*) into n from public.aparelhos_notificacao a where a.membro_id = c_ana;
+  assert n = 10, format('Ana deveria ficar com no máximo 10 aparelhos (tem %s)', n);
+  select string_agg(a.endpoint, ', ') into v_lista from public.aparelhos_notificacao a
+   where a.membro_id = c_ana and a.endpoint in ('https://zz/ana', 'https://zz/ana-novo');
+  assert v_lista = 'https://zz/ana-novo',
+    format('o aparelho usado há mais tempo deveria sair e o novo ficar (ficaram %s)', v_lista);
+
   ---------------------------------------------------------------------------
   -- 6. O site não lê as tabelas direto nem pega a fila de envio
   ---------------------------------------------------------------------------
@@ -241,9 +266,30 @@ begin
   select count(*) into n from public.pegar_para_envio(1000);
   assert n = 0, format('chamar de novo logo em seguida não deveria pegar nada (pegou %s)', n);
 
+  -- Aviso pego há 5 minutos ainda não volta; há 11 minutos, volta (janela de 10).
+  update public.fila_notificacoes set pegada_em = now() - interval '5 minutes' where id = any (v_ids);
+  select count(*) into n from public.pegar_para_envio(1000);
+  assert n = 0, format('aviso pego há 5 minutos não deveria ser pego de novo (pegou %s)', n);
+  update public.fila_notificacoes set pegada_em = now() - interval '11 minutes' where id = any (v_ids);
+  select count(distinct p.fila_id) into n from public.pegar_para_envio(1000) p where p.fila_id = any (v_ids);
+  assert n = 5, format('aviso pego há 11 minutos e não enviado deveria voltar (voltaram %s)', n);
+
   perform public.marcar_enviadas(v_ids);
   select count(*) into n from public.fila_notificacoes f where f.id = any (v_ids) and f.enviada_em is not null;
   assert n = 5, 'marcar_enviadas deveria gravar enviada_em';
+
+  -- Aviso de quem não tem mais aparelho: pegar_para_envio marca como enviado
+  -- (não fica gastando tentativas) e não devolve linha.
+  ok := public.enfileirar_notificacao(c_beto, 'sede_aberta', 'zz', 'zz', '/membro/sede', 'zz:sem-aparelho');
+  assert ok, 'o aviso do Beto deveria entrar na fila';
+  delete from public.aparelhos_notificacao where membro_id = c_beto;
+  select count(*) into n from public.pegar_para_envio(1000) p
+    join public.fila_notificacoes f on f.id = p.fila_id
+   where f.membro_id = c_beto;
+  assert n = 0, format('quem não tem aparelho não deveria ter linha para enviar (%s)', n);
+  select count(*) into n from public.fila_notificacoes f
+   where f.membro_id = c_beto and f.chave = 'zz:sem-aparelho' and f.enviada_em is not null;
+  assert n = 1, 'o aviso de quem não tem mais aparelho deveria ficar marcado como enviado';
 
   -- Aparelho recusado pelo serviço de entrega (vencido) é apagado.
   perform public.apagar_aparelho_vencido('https://zz/fabi-2');
