@@ -184,3 +184,26 @@ export interface SituacaoSetor {
   ehRH: boolean
   diretor: { id: string; nome: string; desde: string } | null
 }
+
+// Notificações: 'todas' é o geral (desligado, nada chega); os outros são os avisos que a pessoa pode receber.
+// minhasNotificacoes devolve só os que a pessoa pode receber (nesta parte: todas, sede_aberta e sede_fechada).
+export type TipoNotificacao =
+  | 'todas'
+  | 'sede_aberta'
+  | 'sede_fechada'
+  | 'sede_vazia'
+  | 'cronometro_ligado'
+  | 'cronometro_limite'
+  | 'lembrete_meta'
+  | 'podio'
+  | 'requerimento_respondido'
+  | 'requerimento_novo'
+  | 'cronometro_revisao'
+
+export interface PreferenciaNotificacao {
+  tipo: TipoNotificacao
+  ligada: boolean
+}
+
+// Situação das notificações neste aparelho (a escolha dos avisos vale para a pessoa; a ativação, para o aparelho).
+export type EstadoAparelho = 'sem-suporte' | 'precisa-instalar' | 'bloqueado' | 'desativado' | 'ativado'

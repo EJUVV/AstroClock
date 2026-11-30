@@ -4,7 +4,7 @@ Fonte única das regras do sistema. Código, banco e telas seguem este documento
 
 Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com **[FASE 2]** são regras decididas, mas que só serão implementadas depois do piloto (ver seção 14).
 
-Última revisão: 29/11/2026 (líder do projeto: setor Diretoria, seção 6; limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
+Última revisão: 30/11/2026 (líder do projeto: notificações, seção 16, e quem é "todo o RH", seção 7). Antes, 29/11/2026 (líder do projeto: setor Diretoria, seção 6; limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
 
 ## 1. Meta semanal
 
@@ -131,7 +131,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - Dois tipos:
   - **Só remoto** (não consegue ir à sede, mas consegue trabalhar): a exigência de sede some e a meta da semana passa a ser **só remota**, com o total normal (10h fora das férias).
   - **Ausência total** (não consegue trabalhar): a meta da semana é **totalmente dispensada**.
-- Ao enviar, **todo o RH** recebe uma notificação por e-mail (perfis `rh` e `diretor_rh`).
+- Ao enviar, **todo o RH** recebe uma notificação por e-mail. "Todo o RH" = perfil `rh` + **quem dirige o RH** (seção 5: os poderes de diretor do RH vêm da diretoria, inclusive para o `presidente`). Ajustado em 30/11/2026, com o desenho das notificações: lido ao pé da letra (perfis `rh` e `diretor_rh`), deixaria de fora quem dirige o RH sem ter o perfil `diretor_rh`.
 - **Só o diretor do RH aprova ou reprova** no sistema. Só requerimento aprovado muda a meta.
 - **Ninguém aprova o próprio requerimento.** Quem tem perfil `rh` abre requerimento como qualquer membro, e ele é respondido pelo diretor do RH.
 - A **reprovação exige um motivo**, que vai **por e-mail para o membro**.
@@ -239,7 +239,7 @@ Escopo decidido pelo líder do projeto em 27/10/2026. Prioridades e cronograma e
 - Presença na sede em tempo real.
 - PWA básico instalável, sem publicar em lojas de aplicativos.
 
-**Fase 2 (depois do piloto):** férias com meta própria, histórico e métricas por ano, selos de horas, relatórios CSV mensais e anuais (primeiro item; está no projeto, mas não é prioridade), outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline e notificações, arquivamento de gestões.
+**Fase 2 (depois do piloto):** férias com meta própria, histórico e métricas por ano, selos de horas, relatórios CSV mensais e anuais (primeiro item; está no projeto, mas não é prioridade), outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline, arquivamento de gestões. As notificações saíram da Fase 2 em 30/11/2026 (seção 16).
 
 **Backlog (sugestões da reunião de 30/10/2026, sem decisão de entrar):** relatório semanal automático com nota; cadastro de períodos de férias, feriado e sede fechada.
 
@@ -251,6 +251,54 @@ Escopo decidido pelo líder do projeto em 27/10/2026. Prioridades e cronograma e
 - Anexos de requerimento podem conter dados de saúde. Ficam em armazenamento privado, com acesso só de quem enviou, do RH e do presidente, e **são apagados quando o requerimento é aprovado**.
 - Prazo de retenção: **1 ano e 6 meses, contados a partir do primeiro registro**. Depois disso, os dados ficam **escondidos** no sistema, com a possibilidade de exportar e retirar. Respondido pelo líder do projeto em 09/11/2026.
 - [PENDENTE] Os detalhes de como esconder, exportar e retirar os dados depois do prazo.
+- **Aparelhos das notificações** (seção 16): o banco guarda a inscrição de cada aparelho (o endereço de entrega e as chaves que o navegador gera) **só para mandar as notificações**. A inscrição é **apagada quando a pessoa sai da conta** naquele aparelho e quando o serviço de entrega avisa que ela venceu. O aviso passa cifrado pelo serviço de entrega do próprio navegador (Google, Apple, Mozilla); nenhum outro serviço de fora recebe os dados.
+
+## 16. Notificações
+
+Decidido pelo líder do projeto em 30/11/2026. Desenho em [`superpowers/specs/2026-11-30-notificacoes-design.md`](superpowers/specs/2026-11-30-notificacoes-design.md).
+
+- Os avisos chegam no celular ou no computador **com o app fechado** (notificação da web).
+- **Tudo começa ligado.** Em **Configurações**, cada pessoa desliga avisos específicos ou todos.
+- **O mesmo fato avisa uma vez** (nada repetido).
+- Só recebem **pessoas ativas**.
+- O texto do aviso aparece na tela bloqueada: **nunca leva o motivo do requerimento de ausência nem o anexo** (pode ser dado de saúde, seção 7). O motivo da **reprovação** (escrito pelo RH) pode ir.
+- **iPhone:** só recebe quem instalou o app na Tela de Início (iOS 16.4 ou mais novo), e as notificações chegam sem botões (tocar abre a página certa).
+- Feito em 3 partes. Por enquanto **nenhum aviso sai**: a parte 1 (avisos 1 e 2) está em construção.
+
+| # | Aviso | Quem recebe | Quando | Situação |
+| --- | --- | --- | --- | --- |
+| 1 | "Bernardo abriu a sede" | todas as pessoas ativas, menos quem abriu | na hora | parte 1, em construção |
+| 2 | "Ana fechou a sede" | todas as pessoas ativas, menos quem fechou | na hora; o fechamento automático da meia-noite não avisa | parte 1, em construção |
+| 3 | "A sede está aberta e ninguém marcou presença há 2h", botões **Fechei** e **Continua aberta** | quem abriu | sede aberta e vazia há 2h; repete a cada 2h enquanto continuar vazia | parte 2, ainda não sai |
+| 4 | "Cronômetro ligado desde 14:05", botão **Parar** | a própria pessoa | ao ligar e com 3h ligado | parte 2, ainda não sai |
+| 5 | "Seu cronômetro para sozinho em 1h"; depois "Seu cronômetro parou sozinho e foi para revisão" | a própria pessoa | 1h antes do limite (hoje 10h); quando vai para revisão | parte 2, ainda não sai |
+| 6 | "Faltam 3h no total e 2h na sede para a meta da semana" | quem tem meta (`membro`, `rh`) e ainda não cumpriu | quinta 17h e domingo 10h (Brasília) | parte 3, ainda não sai |
+| 7 | "Você entrou no pódio do setor (2º)" / "...no pódio da EJ (4º)" | a própria pessoa | ao entrar num pódio, **a partir da 2ª semana do mês**; no máximo uma vez por mês para cada pódio | parte 3, ainda não sai |
+| 8 | "Novo requerimento de Bernardo" | todo o RH (perfil `rh` + quem dirige o RH, seção 7) | na hora | parte 3, ainda não sai |
+| 9 | "Seu requerimento foi aprovado" / "Seu requerimento foi reprovado: motivo" | quem pediu | na hora | parte 3, ainda não sai |
+| 10 | "Cronômetro do Caio parou sozinho e espera revisão" | quem revisa: `rh`, quem dirige o RH e `presidente` | na hora | parte 2, ainda não sai |
+
+Detalhes:
+
+- **1 e 2:** quem abriu ou fechou não recebe o próprio aviso. "Todas as pessoas ativas" inclui diretores e o presidente. O texto usa o primeiro nome. Tocar abre a página Sede.
+- **3:** **Fechei** abre o app, que fecha a sede e mostra a confirmação. **Continua aberta** só fecha a notificação; se a sede seguir vazia, o aviso volta 2h depois. A sede esquecida fecha sozinha à meia-noite (seção 13), então o aviso não se repete para sempre.
+- **4:** **Parar** abre o app, que para o cronômetro e mostra a confirmação. O aviso "ao ligar" chega também no aparelho em que a pessoa ligou (serve para o cronômetro ficar visível na barra de notificações).
+- **5:** usa o limite do cronômetro do banco, não um horário fixo (o limite de 10h ainda pode mudar, seção 4). O "foi para revisão" também sai quando a própria pessoa para um cronômetro com mais de 10h.
+- **6:** usa a meta da semana (meta vigente, férias, requerimento aprovado). Ninguém em semana sem meta, ninguém dispensado, ninguém que já cumpriu.
+- **7:** só a partir da **2ª semana do mês** (a semana conta no mês da segunda-feira, seção 12): na 1ª semana o pódio muda com qualquer hora registrada. Nessa hora, quem já estiver no pódio recebe o aviso; quem entrar depois recebe quando entrar. Não avisa ao subir ou descer dentro do pódio, nem ao sair.
+- **10:** quem pode revisar pela seção 4 (inclui o presidente).
+- Os avisos com horário podem sair até 5 minutos depois (ex.: lembrete de meta entre 17h e 17h05).
+
+### Configurações
+
+Bloco **Notificações** na tela de Configurações (membro e RH):
+
+- **Ativar neste aparelho**: pede a permissão do navegador. Vale por aparelho (celular, computador). No iPhone fora do app instalado, o bloco explica que é preciso instalar pela Tela de Início.
+- **Receber notificações** (o botão geral): desligado, nada chega.
+- Um botão por aviso: Sede aberta, Sede fechada, Sede vazia há 2h, Cronômetro ligado, Cronômetro perto do limite, Lembrete de meta, Entrada no pódio e Requerimento respondido (esses três só para quem tem meta), Novo requerimento (só RH) e Cronômetro para revisar (só quem revisa). Cada pessoa vê só os avisos que pode receber.
+- **A escolha vale para a pessoa**, em todos os aparelhos.
+- Sem horário silencioso: quem se incomodar desliga.
+- Sair da conta no aparelho faz ele parar de receber os avisos daquela pessoa.
 
 ## Pendências gerais
 

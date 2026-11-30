@@ -701,6 +701,10 @@ export type Database = {
         }[]
       }
       inicio_de_hoje: { Args: never; Returns: string }
+      ligar_notificacao: {
+        Args: { p_ligada: boolean; p_tipo: string }
+        Returns: undefined
+      }
       marcar_na_sede: { Args: never; Returns: undefined }
       medias_da_semana: {
         Args: { p_semana: string; p_setor?: string }
@@ -755,6 +759,13 @@ export type Database = {
           diretor_nome: string
           eh_rh: boolean
           setor: string
+        }[]
+      }
+      minhas_notificacoes: {
+        Args: never
+        Returns: {
+          ligada: boolean
+          tipo: string
         }[]
       }
       percentual_da_semana: {
@@ -865,6 +876,11 @@ export type Database = {
           setor_id: string
         }[]
       }
+      registrar_aparelho: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
+      }
+      remover_aparelho: { Args: { p_endpoint: string }; Returns: undefined }
       remover_diretoria: { Args: { p_setor: string }; Returns: undefined }
       responder_requerimento: {
         Args: { p_aprovar: boolean; p_id: string; p_motivo?: string }

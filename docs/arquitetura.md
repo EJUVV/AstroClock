@@ -63,6 +63,8 @@ Rotas protegidas usam um componente `RotaProtegida` que consulta `meuPerfil()`. 
 
 A mesma estrutura (migrações) é aplicada nos dois. O seed nunca vai para produção.
 
+**Pré-requisito no `horas-prod`:** aplicar a `20261130120000_sede_aberta` antes da `20261130210000_notificacoes_base` (a das notificações para com erro se a tabela `aberturas_sede` não existir).
+
 Variáveis de ambiente do front (`.env.local`, nunca commitado):
 
 ```bash
@@ -73,6 +75,26 @@ VITE_LOGIN_FALSO=    # true: login de demonstração, sem Google
 ```
 
 Na Vercel (projeto `astro-clock`, time ejuvv), o site de protótipo usa `VITE_MOSTRAR_DEMO=true` e `VITE_LOGIN_FALSO=true` (criada em 10/11/2026). O site de produção do piloto terá as duas vazias e as chaves do `horas-prod`.
+
+Para as notificações, o site também usa `VITE_VAPID_PUBLICA` (chave pública VAPID, a mesma que está na função; é segura para o front) e `VITE_NOTIFICACOES=true`, que mostra o bloco Notificações no login real (`temNotificacoes` em `src/compartilhado/recursos.ts`). Enquanto a `notificacoes_base` não estiver no `horas-prod`, essa variável fica só no site de teste.
+
+**Segredos da função `enviar-notificacoes`** (definidos em cada projeto com `npx supabase secrets set`, nunca commitados; `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase já fornece):
+
+| Segredo | O que é |
+| --- | --- |
+| `VAPID_PUBLICA` | Chave pública VAPID (par gerado uma vez por projeto) |
+| `VAPID_PRIVADA` | Chave privada VAPID. Nunca vai para o front |
+| `VAPID_CONTATO` | Contato do envio, no formato `mailto:email` (definido pelo Victor) |
+| `NOTIFICACOES_SEGREDO` | Texto longo e aleatório; a função só atende quem manda o mesmo valor no header `x-segredo` |
+
+**Não trocar o par VAPID** depois de gerado; se trocar, as inscrições antigas param de receber (cada pessoa precisa ativar de novo em cada aparelho).
+
+**Segredos do Vault** (no banco de cada projeto, para o `chamar_envio` chamar a função):
+
+| Segredo | O que é |
+| --- | --- |
+| `notificacoes_url` | Endereço da função: `https://<ref-do-projeto>.supabase.co/functions/v1/enviar-notificacoes` |
+| `notificacoes_segredo` | O mesmo valor de `NOTIFICACOES_SEGREDO` |
 
 ## 5. Esboço do banco
 
@@ -87,6 +109,9 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 | `requerimentos` | `id`, `membro_id`, `tipo` (`so_remoto`/`ausencia_total`), `data_inicio`, `data_fim`, `motivo`, `situacao` (`pendente`/`aprovado`/`reprovado`), `anexo_caminho`, `anexo_nome`, `motivo_resposta`, `criado_em`, `respondido_por`, `respondido_em` | Os próprios (e cria) | `rh`, `diretor_rh` e `presidente` veem todos; só `diretor_rh` responde. O `diretor_setor` não vê |
 | `presenca_sede` | `id`, `membro_id`, `entrada`, `saida` (null = está na sede agora) | Quem está na sede agora (só o nome); marca e desmarca só a própria | Todas |
 | `aberturas_sede` | `id`, `aberta_por`, `aberta_em`, `fechada_por` (null = fechou sozinha), `fechada_em` (null = aberta) | Lida só pelas funções (`situacao_da_sede`, `abrir_sede`, `fechar_sede`); uma aberta por vez; desde 30/11 | Todas |
+| `aparelhos_notificacao` | `id`, `membro_id`, `endpoint` (único, `https://`), `p256dh`, `auth` (a inscrição Web Push que o navegador gera), `criado_em`, `usado_em` | Lida só pelas funções (`registrar_aparelho`, `remover_aparelho`); um endpoint é de uma pessoa só (quem registrou por último); no máximo 10 por pessoa (sai o usado há mais tempo); desde 30/11 | Não |
+| `notificacoes_desligadas` | `membro_id`, `tipo` (chave primária nos dois; `todas` = o botão geral, ou um dos 10 tipos da seção 16). Sem linha = ligado | Lida só pelas funções (`minhas_notificacoes`, `ligar_notificacao`); desde 30/11 | Não |
+| `fila_notificacoes` | `id`, `membro_id`, `tipo`, `titulo`, `corpo`, `url` (para onde o toque leva), `chave` (única por `membro_id`: o mesmo fato avisa uma vez), `criada_em`, `pegada_em`, `enviada_em` (null = não saiu), `tentativas` | Não (só as funções do banco e a função que envia) | Não |
 | `historico_setor` | `id`, `membro_id`, `setor_anterior_id`, `setor_novo_id`, `alterado_em`, `alterado_por` (o banco grava sozinho quando `membros.setor_id` muda; o site só lê) | O próprio | `rh`, `diretor_rh` e `presidente` |
 | `diretorias` | `setor_id` (chave primária, referência a `setores`: um diretor por setor), `membro_id`, `desde`, `registrado_por`. Uma linha = o setor tem diretor; uma pessoa pode ter várias linhas (só `diretor_setor`, `diretor_rh` e `presidente` ativos) | Não | Quem tem o painel do RH lê: quem vê tudo (`rh`, `presidente`, quem dirige o setor RH) e quem dirige algum setor (inclusive o `diretor_setor`). Só as funções do banco gravam |
 | `historico_diretorias` | `id`, `setor_id`, `membro_id`, `inicio`, `fim` (null enquanto vale), `registrado_por`, `encerrado_por` (null = direto no banco; só as funções do banco gravam) | Não | Quem tem o painel do RH lê, como em `diretorias` (inclusive o `diretor_setor`) |
@@ -97,6 +122,8 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 **Anexo do requerimento:** arquivo em um bucket **privado** do Supabase Storage, com regras de acesso só para quem enviou, para `rh`, `diretor_rh` e `presidente`. A tela abre o arquivo por link temporário (`linkDoAnexo`). Limite técnico inicial: PDF, JPG ou PNG, até 5 MB. **O backup diário só copia o banco, não os arquivos, e os anexos ficam fora dele** (decisão da IA aceita no desenho do requerimento, 27/11/2026): os anexos são temporários (apagados na aprovação, ou um mês depois da reprovação) e copiá-los para os artefatos do GitHub espalharia dado de saúde. Se o armazenamento perder um arquivo, o membro reenvia.
 
 **Presença na sede** (seção 13 do `regras-de-negocio.md`): não registra horas. Índice único parcial: uma única linha com `saida is null` por membro. Como o membro só vê a própria linha de `membros`, a lista de quem está na sede precisa de uma visão ou função que exponha só o nome e o setor. O sistema desmarca sozinho quem esquecer (tarefa agendada no banco); o horário ainda depende da diretora de RH.
+
+**Notificações** (seção 16 do `regras-de-negocio.md`; migração `notificacoes_base`, 30/11; desenho em `docs/superpowers/specs/2026-11-30-notificacoes-design.md`): o gatilho `aberturas_sede_avisar` põe na fila "Ana abriu a sede" e "Ana fechou a sede" (`enfileirar_notificacao`: só pessoa ativa, com aparelho, sem o aviso desligado e com chave nova) e chama a função do servidor pelo `pg_net` (`chamar_envio`, que lê `notificacoes_url` e `notificacoes_segredo` no Vault; sem os dois, não faz nada). A tarefa `enviar-notificacoes` do `pg_cron` (a cada 5 minutos) chama de novo se ficou aviso sem enviar. A função do servidor usa só `pegar_para_envio`, `marcar_enviadas` e `apagar_aparelho_vencido` (só `service_role`).
 
 **Diretorias acumuladas** (seção 5 do `regras-de-negocio.md`; desenho em `docs/superpowers/specs/2026-11-26-diretorias-acumuladas-design.md`): a migração nova (depois da `ranking_e_podio`) cria `setores.eh_rh`, `diretorias` e `historico_diretorias`, e faz a carga inicial (cada `diretor_setor` ativo vira diretor do próprio setor; o `diretor_rh` ativo, do setor RH). Funções novas: `setores_que_dirijo()` (conjunto de `setor_id`), `minhas_diretorias()`, `situacao_dos_setores()` (os setores ativos, com o diretor atual ou vago; ajuste ao desenho, que previa `diretorias_atuais()`, para a tela mostrar também os setores vagos), `atribuir_diretoria(p_setor, p_membro_id)` e `remover_diretoria(p_setor)` (`p_setor` é o **nome** do setor, texto, sem diferenciar maiúsculas; só quem dirige o setor RH e o `presidente`; atribuir a um setor que já tem diretor troca o diretor). Mudam de significado: `eh_diretor_rh()` = dirige o setor RH; `eh_rh()` = perfil `rh` ou dirige o setor RH; `ve_tudo()` = perfil `rh` ou `presidente` ou dirige o setor RH. `setor_que_dirijo()` sai, trocada por `setores_que_dirijo()` (leitura de `membros` e `registros`, `resumo_da_semana` e `ranking_do_mes`). O índice de um `diretor_setor` ativo por setor sai (a chave de `diretorias` faz o papel); fica só o de um único `presidente`. Desativar alguém, ou mudar o perfil para `membro` ou `rh`, encerra as diretorias dele (gatilho). A migração seguinte, `encerrar_diretoria_setor_inativo` (decidido pelo líder do projeto em 26/11/2026), faz o mesmo com o setor: desativar um setor encerra a diretoria dele (sai de `diretorias`, o histórico fecha com `encerrado_por` = quem desativou, ou null direto no banco), e reativar deixa o setor vago; `setores_que_dirijo()` e `minhas_diretorias()` ignoram setor inativo.
 
@@ -318,6 +345,19 @@ export interface SituacaoSetor {
   ehRH: boolean
   diretor: { id: string; nome: string; desde: string } | null
 }
+
+// Notificações: 'todas' é o geral (desligado, nada chega). minhasNotificacoes devolve só os tipos que a pessoa pode receber.
+export type TipoNotificacao =
+  | 'todas' | 'sede_aberta' | 'sede_fechada' | 'sede_vazia' | 'cronometro_ligado' | 'cronometro_limite'
+  | 'lembrete_meta' | 'podio' | 'requerimento_respondido' | 'requerimento_novo' | 'cronometro_revisao'
+
+export interface PreferenciaNotificacao {
+  tipo: TipoNotificacao
+  ligada: boolean
+}
+
+// Situação das notificações neste aparelho.
+export type EstadoAparelho = 'sem-suporte' | 'precisa-instalar' | 'bloqueado' | 'desativado' | 'ativado'
 ```
 
 Semana com requerimento `so_remoto` aprovado: `metaSede` vem como 0 em `ProgressoSemana`. Semana com `ausencia_total` aprovado: `dispensada` vem como `true`.
@@ -389,6 +429,12 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `presenca.ts` | `situacaoDaSede()` | `SituacaoSede` | Guilherme | 30/11 (sede aberta) |
 | `presenca.ts` | `abrirSede()` | `void` | Guilherme | 30/11 (sede aberta) |
 | `presenca.ts` | `fecharSede()` | `void` | Guilherme | 30/11 (sede aberta) |
+| `notificacoes.ts` | `minhasNotificacoes()` | `PreferenciaNotificacao[]` (`todas` e os avisos que a pessoa pode receber; tudo começa ligado) | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `ligarNotificacao(tipo: TipoNotificacao, ligada: boolean)` | `void` (a escolha vale para a pessoa, em todos os aparelhos) | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `estadoNesteAparelho()` | `EstadoAparelho` (`sem-suporte` fora do site publicado ou sem a chave `VITE_VAPID_PUBLICA`; `precisa-instalar` no iPhone fora do app instalado; `bloqueado`; `desativado`; `ativado`). Na demonstração, sempre `desativado` | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `ativarNesteAparelho()` | `void` (pede a permissão do navegador, inscreve o aparelho e chama `registrar_aparelho`). Na demonstração, lança o aviso de que não ativa | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `confirmarNesteAparelho()` | `void` (com o aparelho já `ativado`, chama `registrar_aparelho` de novo com a mesma inscrição, que passa a ser de quem está logado; erros ignorados). Chamada pelo cartão de Configurações. Na demonstração, não faz nada | Victor | Notificações, parte 1 (30/11) |
+| `notificacoes.ts` | `desativarNesteAparelho()` | `void` (chama `remover_aparelho` e desfaz a inscrição; erros ignorados). Usada pelo `sair()` | Victor | Notificações, parte 1 (30/11) |
 
 Sem `setor`, as funções do painel do RH consideram a EJ toda. Para o `diretor_setor`, elas sempre ficam no setor dele, mesmo que a tela peça outro. `motivo` em `responderRequerimento` é obrigatório na reprovação.
 

@@ -7,9 +7,11 @@ import { trocarMinhaFoto, voltarParaFotoDoGoogle } from '@/compartilhado/api/fot
 import { recarregarFotos, useFotoDoMembro } from '@/compartilhado/ui/fotos'
 import { definirFundoAnimado, useFundoAnimado, useMinhaFoto } from '@/compartilhado/ui/preferencias'
 import { nomeDoCargo } from '@/compartilhado/perfis'
+import { temNotificacoes } from '@/compartilhado/recursos'
 import { useSessao } from '@/compartilhado/ui/RotaProtegida'
 import { Button } from '@/compartilhado/ui/shadcn/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/compartilhado/ui/shadcn/card'
+import { CartaoNotificacoes } from '@/compartilhado/ui/CartaoNotificacoes'
 import { Switch } from '@/compartilhado/ui/shadcn/switch'
 import { SeletorTema } from '@/compartilhado/ui/tema'
 import { useEhDesktop } from '@/compartilhado/ui/useEhDesktop'
@@ -124,6 +126,8 @@ function Configuracoes() {
             </div>
           </CardContent>
         </Card>
+
+        {temNotificacoes && <CartaoNotificacoes />}
       </div>
     </>
   )
