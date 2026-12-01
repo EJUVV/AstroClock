@@ -290,6 +290,7 @@ export type Database = {
       metas: {
         Row: {
           alterado_por: string | null
+          cancelada: boolean
           criado_em: string
           horas_sede: number
           horas_total: number
@@ -298,6 +299,7 @@ export type Database = {
         }
         Insert: {
           alterado_por?: string | null
+          cancelada?: boolean
           criado_em?: string
           horas_sede: number
           horas_total: number
@@ -306,6 +308,7 @@ export type Database = {
         }
         Update: {
           alterado_por?: string | null
+          cancelada?: boolean
           criado_em?: string
           horas_sede?: number
           horas_total?: number
@@ -567,6 +570,7 @@ export type Database = {
         Args: { p_membro_id: string; p_setor: string }
         Returns: undefined
       }
+      cancelar_meta: { Args: { p_vigente_desde: string }; Returns: undefined }
       cancelar_registro_de_membro: {
         Args: { p_id: string; p_motivo: string }
         Returns: {

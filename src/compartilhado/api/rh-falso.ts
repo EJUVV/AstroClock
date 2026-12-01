@@ -244,6 +244,17 @@ export async function alterarMetas(horasTotal: number, horasSede: number, vigent
   metas.push({ horasTotal, horasSede, vigenteDesde })
 }
 
+// Cancela uma meta programada para uma semana que ainda não começou. Ela some da lista e a
+// meta anterior volta a valer. Só o diretor_rh pode.
+export async function cancelarMeta(vigenteDesde: string): Promise<void> {
+  await atraso()
+  if (perfilEfetivoFalso() !== 'diretor_rh') throw new Error('Só o diretor do RH pode cancelar metas')
+  if (vigenteDesde <= semanaAtual()) throw new Error('Só dá para cancelar metas de semanas que ainda não começaram')
+  const indice = metas.findIndex((m) => m.vigenteDesde === vigenteDesde)
+  if (indice < 0) throw new Error('Meta não encontrada')
+  metas.splice(indice, 1)
+}
+
 // Percentual por membros: cumpriram ÷ (elegíveis − dispensados).
 export async function percentualDaSemana(semana: string, setor?: string): Promise<number> {
   await atraso()

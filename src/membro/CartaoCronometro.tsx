@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BuildingIcon, LaptopIcon, PlayIcon, SquareIcon, TimerIcon } from 'lucide-react'
+import { BuildingIcon, LaptopIcon, PauseIcon, PlayIcon, SquareIcon, TimerIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cronometroAtivo, iniciarCronometro, pararCronometro } from '@/compartilhado/api/cronometro'
 import { fecharAvisosDoCronometro } from '@/compartilhado/api/notificacoes'
@@ -19,6 +19,29 @@ function relogio(desde: string, agora: number): string {
   return `${hh}:${mm}:${ss}`
 }
 
+// Pausar = salvar o registro até agora e lembrar (neste aparelho) o que estava sendo feito.
+// Continuar = ligar um cronômetro novo com a mesma descrição e o mesmo local.
+type Pausa = { local: Local; descricao: string }
+const CHAVE_PAUSA = 'cronometroPausado'
+
+function lerPausa(): Pausa | null {
+  try {
+    const bruto = localStorage.getItem(CHAVE_PAUSA)
+    return bruto ? (JSON.parse(bruto) as Pausa) : null
+  } catch {
+    return null
+  }
+}
+
+function gravarPausa(pausa: Pausa | null) {
+  try {
+    if (pausa) localStorage.setItem(CHAVE_PAUSA, JSON.stringify(pausa))
+    else localStorage.removeItem(CHAVE_PAUSA)
+  } catch {
+    // Sem localStorage: a pausa vale só nesta visita.
+  }
+}
+
 // Cartão de destaque em degradê roxo, como os cartões de crédito do Dutch Bank.
 export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void; preencher?: boolean }) {
   const carga = useCarregar(() => cronometroAtivo(), [])
@@ -28,6 +51,12 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [agora, setAgora] = useState(() => Date.now())
+  const [pausa, setPausa] = useState<Pausa | null>(() => lerPausa())
+
+  function mudarPausa(nova: Pausa | null) {
+    gravarPausa(nova)
+    setPausa(nova)
+  }
 
   const atual = ativo === undefined ? (carga.status === 'conteudo' ? carga.dados : null) : ativo
 
@@ -66,6 +95,7 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
       setAtivo(novo)
       setAgora(Date.now())
       setDescricao('')
+      mudarPausa(null)
       toast.success('Cronômetro iniciado')
     } catch (e) {
       setErro((e as Error).message)
@@ -74,14 +104,32 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
     }
   }
 
-  async function parar() {
+  async function parar(pausar = false) {
+    if (!atual) return
     setEnviando(true)
     try {
       await pararCronometro()
       setAtivo(null)
       void fecharAvisosDoCronometro()
-      toast.success('Registro salvo')
+      mudarPausa(pausar ? { local: atual.local, descricao: atual.descricao } : null)
+      toast.success(pausar ? 'Pausado. O tempo até aqui foi salvo' : 'Registro salvo')
       onMudou?.()
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function continuar() {
+    if (!pausa) return
+    setEnviando(true)
+    try {
+      const novo = await iniciarCronometro(pausa.local, pausa.descricao)
+      setAtivo(novo)
+      setAgora(Date.now())
+      mudarPausa(null)
+      toast.success('Cronômetro retomado')
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
@@ -99,6 +147,11 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
           <span className="flex items-center gap-2 text-sm font-semibold text-white/85">
             <TimerIcon className="size-4" /> Cronômetro
           </span>
+          {!atual && pausa && (
+            <span className="flex items-center gap-1.5 rounded-full bg-white/18 px-2.5 py-1 text-xs font-semibold">
+              <span className="size-2 rounded-full bg-[#FFD27C]" /> Pausado
+            </span>
+          )}
           {atual && (
             <span className="flex items-center gap-1.5 rounded-full bg-white/18 px-2.5 py-1 text-xs font-semibold">
               <span className="size-2 animate-pulse rounded-full bg-[#7CFFB2]" /> Contando
@@ -116,14 +169,55 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
               <span className="text-xs text-white/75">
                 Desde {horaDe(atual.inicio)} · {atual.local === 'sede' ? 'Na sede' : 'Online'}
               </span>
-              <button
-                type="button"
-                onClick={() => void parar()}
-                disabled={enviando}
-                className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
-              >
-                <SquareIcon className="size-4 fill-current" /> Parar
-              </button>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void parar(true)}
+                  disabled={enviando}
+                  aria-label="Pausar"
+                  className="flex h-11 items-center gap-2 rounded-full bg-white/18 px-4 text-sm font-bold text-white transition-transform hover:bg-white/25 active:scale-95 disabled:opacity-60"
+                >
+                  <PauseIcon className="size-4 fill-current" /> <span className="hidden sm:inline">Pausar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void parar()}
+                  disabled={enviando}
+                  className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
+                >
+                  <SquareIcon className="size-4 fill-current" /> Parar
+                </button>
+              </div>
+            </div>
+          </>
+        ) : pausa ? (
+          <>
+            <div>
+              <p className="text-2xl font-bold">Pausado</p>
+              <p className="mt-1 truncate text-sm text-white/80">{pausa.descricao}</p>
+            </div>
+            <div className="mt-auto flex items-center justify-between gap-3">
+              <span className="text-xs text-white/75">
+                O tempo até a pausa já foi salvo · {pausa.local === 'sede' ? 'Na sede' : 'Online'}
+              </span>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={() => mudarPausa(null)}
+                  disabled={enviando}
+                  className="flex h-11 items-center rounded-full bg-white/18 px-4 text-sm font-bold text-white transition-transform hover:bg-white/25 active:scale-95 disabled:opacity-60"
+                >
+                  Encerrar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void continuar()}
+                  disabled={enviando}
+                  className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
+                >
+                  <PlayIcon className="size-4 fill-current" /> Continuar
+                </button>
+              </div>
             </div>
           </>
         ) : (
