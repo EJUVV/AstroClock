@@ -344,7 +344,7 @@ begin
   select string_agg(distinct p.tipo, ', ' order by p.tipo) into v_lista
     from public.pegar_para_envio(1000) p
     join public.fila_notificacoes f on f.id = p.fila_id
-   where f.membro_id = c_caio;
+   where f.membro_id = c_caio and f.tipo like 'cronometro%';   -- (o pódio da parte 3 também pode avisar o Caio)
   assert v_lista = 'cronometro_ligado, cronometro_limite',
     format('pegar_para_envio deveria devolver o tipo de cada aviso (%s)', v_lista);
 
