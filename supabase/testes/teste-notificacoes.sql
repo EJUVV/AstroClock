@@ -101,8 +101,8 @@ begin
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.notif.beto@ejuvv.com"}', true);
   select string_agg(x.tipo || '=' || x.ligada, ', ' order by x.tipo) into v_lista from public.minhas_notificacoes() x;
-  -- (desde a parte 2, o membro vê também sede vazia e os avisos do cronômetro)
-  assert v_lista = 'cronometro_ligado=true, cronometro_limite=true, sede_aberta=true, sede_fechada=true, sede_vazia=true, todas=true',
+  -- (desde a parte 2, o membro vê também sede vazia e os avisos do cronômetro; desde a parte 3, meta, pódio e resposta)
+  assert v_lista = 'cronometro_ligado=true, cronometro_limite=true, lembrete_meta=true, podio=true, requerimento_respondido=true, sede_aberta=true, sede_fechada=true, sede_vazia=true, todas=true',
     format('tudo deveria começar ligado (%s)', v_lista);
   perform public.ligar_notificacao('sede_fechada', false);
   select x.ligada into ok from public.minhas_notificacoes() x where x.tipo = 'sede_fechada';
@@ -136,9 +136,9 @@ begin
   select x.ligada into ok from public.minhas_notificacoes() x where x.tipo = 'sede_fechada';
   assert ok, 'Beto deveria ver "sede fechada" ligado de novo';
 
-  -- Tipo fora da lista desta parte: erro.
+  -- Tipo que o membro não recebe (só o RH recebe novo requerimento): erro.
   begin
-    perform public.ligar_notificacao('podio', false);
+    perform public.ligar_notificacao('requerimento_novo', false);
     msg := null;
   exception when others then
     msg := sqlstate || ':' || sqlerrm;
@@ -320,14 +320,14 @@ begin
   select a.id into v_ab from public.aberturas_sede a where a.fechada_em is null;
   select string_agg(m.nome, ', ' order by m.nome) into v_lista
     from public.fila_notificacoes f join public.membros m on m.id = f.membro_id
-   where f.chave = 'sede_aberta:' || v_ab;
+   where f.membro_id = any (todos) and f.chave = 'sede_aberta:' || v_ab;
   assert v_lista = 'Ana Zz, Fabi Zz',
     format('com o endereço errado, "sede aberta" deveria ficar na fila para Ana e Fabi (%s)', v_lista);
 
   perform set_config('role', 'authenticated', true);
   perform public.fechar_sede();
   perform set_config('role', 'postgres', true);
-  select count(*) into n from public.fila_notificacoes f where f.chave = 'sede_fechada:' || v_ab;
+  select count(*) into n from public.fila_notificacoes f where f.membro_id = any (todos) and f.chave = 'sede_fechada:' || v_ab;
   assert n = 2, format('com o endereço errado, "sede fechada" deveria ficar na fila (%s)', n);
   perform public.chamar_envio_se_pendente();   -- também não dá erro
 

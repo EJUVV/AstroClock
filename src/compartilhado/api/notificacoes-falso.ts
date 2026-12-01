@@ -5,15 +5,20 @@ import { atraso, perfilEfetivoFalso, perfilFalso } from './dados-falsos.ts'
 // Tudo começa ligado; a escolha fica só na memória (volta ao padrão ao recarregar). Guarda só o que foi desligado.
 const desligadas = new Set<TipoNotificacao>()
 
-// Os mesmos avisos que minhas_notificacoes() devolve no banco: o geral e os da sede para todos; os do
-// cronômetro para quem tem cronômetro (membro e rh); "cronômetro para revisar" para quem revisa
-// (rh, quem dirige o RH e presidente).
+// Os mesmos avisos, na mesma ordem, que minhas_notificacoes() devolve no banco: o geral e os da sede para
+// todos; os do cronômetro, meta, pódio e resposta do requerimento para quem tem meta (membro e rh);
+// "novo requerimento" para o rh e quem dirige o RH; "cronômetro para revisar" para quem revisa (rh, quem
+// dirige o RH e presidente).
 function meusTipos(): TipoNotificacao[] {
   const perfil = perfilFalso()
   if (!perfil) return []
+  const dirigeRH = perfilEfetivoFalso() === 'diretor_rh'
   const tipos: TipoNotificacao[] = ['todas', 'sede_aberta', 'sede_fechada', 'sede_vazia']
-  if (perfil === 'membro' || perfil === 'rh') tipos.push('cronometro_ligado', 'cronometro_limite')
-  if (perfil === 'rh' || perfil === 'presidente' || perfilEfetivoFalso() === 'diretor_rh') tipos.push('cronometro_revisao')
+  if (perfil === 'membro' || perfil === 'rh') {
+    tipos.push('cronometro_ligado', 'cronometro_limite', 'lembrete_meta', 'podio', 'requerimento_respondido')
+  }
+  if (perfil === 'rh' || dirigeRH) tipos.push('requerimento_novo')
+  if (perfil === 'rh' || perfil === 'presidente' || dirigeRH) tipos.push('cronometro_revisao')
   return tipos
 }
 

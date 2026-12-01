@@ -14,13 +14,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/compartilhado/ui/shadcn/switch'
 import { cn } from '@/compartilhado/ui/utils'
 
-// Nome de cada aviso na tela (os da parte 3 entram aqui).
+// Nome de cada aviso na tela.
 const NOMES: Partial<Record<TipoNotificacao, string>> = {
   sede_aberta: 'Sede aberta',
   sede_fechada: 'Sede fechada',
   sede_vazia: 'Sede vazia há 2h',
   cronometro_ligado: 'Cronômetro ligado',
   cronometro_limite: 'Cronômetro perto do limite',
+  lembrete_meta: 'Lembrete de meta',
+  podio: 'Entrada no pódio',
+  requerimento_respondido: 'Requerimento respondido',
+  requerimento_novo: 'Novo requerimento',
   cronometro_revisao: 'Cronômetro para revisar',
 }
 
