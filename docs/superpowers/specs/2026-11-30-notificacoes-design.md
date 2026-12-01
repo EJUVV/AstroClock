@@ -181,3 +181,17 @@ Notificações
 - A biblioteca de envio na Edge Function (ex.: `npm:web-push`) e o formato exato da mensagem.
 - Como o `pg_net` se autentica na função (segredo no Vault).
 - Textos de ajuda do bloco Notificações, seguindo o visual de Configurações.
+
+## Parte 3: decisões de 01/12
+
+Avisos 6 (lembrete de meta), 7 (entrada no pódio), 8 (novo requerimento) e 9 (requerimento respondido).
+
+- **Pódio só entre 8h e 22h** (decidido pelo Victor): o aviso 7 é conferido na rodada de 5 minutos, mas só sai das 8h às 22h (Brasília). Fora disso, espera até as 8h. Na 2ª segunda-feira do mês, quem já está no pódio recebe às 8h. Os outros avisos seguem sem horário silencioso.
+- **Caminho** (o mesmo da parte 2; o Victor aprovou em 01/12): 8 e 9 por um gatilho em `requerimentos`; 6 e 7 dentro de `avisos_com_horario()`. Tarefas separadas no horário exato foram descartadas (uma execução que falha perde o lembrete do dia); avisar o pódio a cada lançamento de horas também (recalcularia o ranking a cada Iniciar/Parar e não respeitaria a janela de 8h a 22h).
+- Decisões da IA:
+  - **6:** sai na primeira rodada a partir de quinta 17h e de domingo 10h (chave por semana e por dia: `lembrete_meta:<segunda>:quinta` / `:domingo`), então uma rodada que falha é coberta pela seguinte e ninguém recebe duas vezes. O texto fala só do que falta: "Faltam 3h no total e 2h na sede para a meta da semana"; "Faltam 2h na sede…" quando o total já foi cumprido; "Faltam 3h no total…" quando a sede já foi cumprida ou a semana é só remoto. Horas arredondadas para cima em meia hora ("1h30"). Só pessoas com `elegivel`, não dispensadas e que não cumpriram. Toque abre `/membro`.
+  - **7:** compara o ranking do mês corrente (`ranking_interno`, com as mesmas condições do `podio_do_mes`: mais de 0h e não dispensado) com quem já foi avisado; EJ até a 5ª posição, setor até a 3ª. Chave `podio:<mês>:ej` / `podio:<mês>:setor`: uma vez por mês para cada pódio. Quem entra nos dois pódios ao mesmo tempo recebe dois avisos. Texto: "Você entrou no pódio do setor (2º)" / "Você entrou no pódio da EJ (4º)". Toque abre `/membro/ranking`.
+  - **8:** "Novo requerimento de Bernardo" (primeiro nome) para o perfil `rh` e quem dirige o RH, ativos, **menos quem pediu** (quem é `rh` e abre o próprio pedido não recebe). Nunca leva o motivo nem o anexo. Toque abre `/rh/requerimentos`.
+  - **9:** "Seu requerimento foi aprovado" / "Seu requerimento foi reprovado: <motivo da resposta>" (o motivo cortado em 120 caracteres). Sai quando a situação deixa de ser `pendente`. Toque abre `/membro/requerimentos`.
+  - Em Configurações: Lembrete de meta, Entrada no pódio e Requerimento respondido para quem tem meta (`membro` e `rh`); Novo requerimento para quem recebe o aviso 8.
+  - Corrigir a tabela da seção 16 do `regras-de-negocio.md`: avisos 3, 4, 5 e 10 "no ar desde 01/12".
