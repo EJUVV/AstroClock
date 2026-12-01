@@ -255,7 +255,6 @@ export async function cancelarMeta(vigenteDesde: string): Promise<void> {
   metas.splice(indice, 1)
 }
 
-
 // Percentual por membros: cumpriram ÷ (elegíveis − dispensados).
 export async function percentualDaSemana(semana: string, setor?: string): Promise<number> {
   await atraso()

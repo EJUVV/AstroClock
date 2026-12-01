@@ -323,7 +323,6 @@ export async function cancelarMeta(vigenteDesde: string): Promise<void> {
   if (error) throw erroDoBanco(error)
 }
 
-
 // Apaga o arquivo e marca no banco. Só marca se o arquivo saiu do bucket. Quando a regra de apagar
 // recusa, o Storage responde sem erro e com a lista vazia; a lista também vem vazia se o arquivo já
 // tinha sumido (apagado numa vez em que anexo_apagado falhou depois). Por isso, lista vazia: confere se
