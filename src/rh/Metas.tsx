@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { BuildingIcon, CalendarClockIcon, LockIcon, SigmaIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { alterarMetas, listarMetas, metasAtuais } from '@/compartilhado/api/rh'
+import { alterarMetas, cancelarMeta, listarMetas, metasAtuais } from '@/compartilhado/api/rh'
 import { formatarHoras, rotuloSemana, semanaAtual, somarDias } from '@/compartilhado/datas'
+import { ConfirmDialog } from '@/compartilhado/ui/ConfirmDialog'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { EstadoVazio } from '@/compartilhado/ui/EstadoVazio'
 import { useSessao } from '@/compartilhado/ui/RotaProtegida'
@@ -25,6 +26,8 @@ function Metas() {
   const [inicio, setInicio] = useState(proximas[0])
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  // Segunda-feira da meta programada que espera a confirmação para ser cancelada.
+  const [cancelando, setCancelando] = useState<string | null>(null)
 
   if (perfil !== 'diretor_rh') {
     return <EstadoVazio icone={LockIcon} titulo="Só o diretor do RH altera as metas" descricao="Peça ao diretor do RH se precisar mudar a meta." />
@@ -41,6 +44,17 @@ function Metas() {
       setErro((e as Error).message)
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function cancelar() {
+    if (!cancelando) return
+    try {
+      await cancelarMeta(cancelando)
+      toast.success('Meta cancelada', { description: 'A meta anterior volta a valer.' })
+      setVersao((v) => v + 1)
+    } catch (e) {
+      toast.error((e as Error).message)
     }
   }
 
@@ -102,9 +116,14 @@ function Metas() {
                             </span>
                             {ehAtual && <StatusPill tom="sucesso">Vigente</StatusPill>}
                             {futura && (
-                              <StatusPill tom="roxo">
-                                <CalendarClockIcon /> Programada
-                              </StatusPill>
+                              <>
+                                <StatusPill tom="roxo">
+                                  <CalendarClockIcon /> Programada
+                                </StatusPill>
+                                <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setCancelando(m.vigenteDesde)}>
+                                  Cancelar
+                                </Button>
+                              </>
                             )}
                             {!ehAtual && !futura && <StatusPill tom="neutro">Anterior</StatusPill>}
                           </div>
@@ -164,6 +183,20 @@ function Metas() {
           </FieldGroup>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        aberto={cancelando !== null}
+        onAbertoChange={(a) => !a && setCancelando(null)}
+        titulo="Cancelar esta meta programada?"
+        descricao={
+          cancelando
+            ? `A meta da semana de ${rotuloSemana(cancelando)} deixa de valer e a meta anterior continua valendo.`
+            : ''
+        }
+        confirmar="Cancelar meta"
+        perigoso
+        onConfirmar={cancelar}
+      />
     </div>
   )
 }

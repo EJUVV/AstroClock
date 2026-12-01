@@ -314,6 +314,15 @@ export async function alterarMetas(horasTotal: number, horasSede: number, vigent
   if (error) throw erroDoBanco(error)
 }
 
+// Cancela uma meta programada para uma semana que ainda não começou. Ela some da lista_de_metas e a
+// meta anterior volta a valer. Quem pode: só o diretor_rh (o banco confere).
+export async function cancelarMeta(vigenteDesde: string): Promise<void> {
+  if (loginFalso) return falso.cancelarMeta(vigenteDesde)
+  if (vigenteDesde <= semanaAtual()) throw new Error('Só dá para cancelar metas de semanas que ainda não começaram')
+  const { error } = await supabase.rpc('cancelar_meta', { p_vigente_desde: vigenteDesde })
+  if (error) throw erroDoBanco(error)
+}
+
 // Apaga o arquivo e marca no banco. Só marca se o arquivo saiu do bucket. Quando a regra de apagar
 // recusa, o Storage responde sem erro e com a lista vazia; a lista também vem vazia se o arquivo já
 // tinha sumido (apagado numa vez em que anexo_apagado falhou depois). Por isso, lista vazia: confere se
