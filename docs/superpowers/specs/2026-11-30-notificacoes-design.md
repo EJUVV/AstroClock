@@ -133,7 +133,7 @@ Notificações
 ### Entrega em 3 partes (cada uma com seu plano, na ordem)
 
 1. **Base + sede:** aparelhos, preferências, fila, função, `sw.js`, bloco em Configurações, `pg_net`, tarefa do `pg_cron`, avisos **1 e 2**.
-2. **Com horário:** avisos **3, 4, 5 e 10**, botões **Fechei**, **Continua aberta** e **Parar**.
+2. **Com horário:** avisos **3, 4, 5 e 10**, botões **Fechei**, **Continua aberta** e **Parar**. Junto, os ajustes que a revisão da parte 1 deixou para antes dos avisos pessoais (ver "Parte 2: decisões de 30/11").
 3. **Resto:** avisos **6, 7, 8 e 9**.
 
 ### Testes
@@ -163,10 +163,21 @@ Notificações
 - Primeiro nome nos textos ("Bernardo abriu a sede").
 - Tarefa do `pg_cron` a cada 5 minutos: os avisos com horário podem sair até 5 minutos depois (ex.: lembrete de meta entre 17h e 17h05).
 
+## Parte 2: decisões de 30/11
+
+- **Avisos guardados por 30 dias** (decidido pelo Victor): cada linha da fila (quem recebeu, texto, quando) é apagada 30 dias depois de criada, enviada ou não. Só serve para investigar "não recebi". Não mexe no histórico da sede, nas horas nem nas notificações que já estão nos celulares.
+- Decisões da IA:
+  - O aparelho é confirmado para quem está logado **ao entrar no app** (não só ao abrir Configurações): fecha o caso do navegador compartilhado antes dos avisos pessoais.
+  - **Quem é desativado tem os aparelhos apagados na hora.**
+  - Ao **parar o cronômetro no app**, o aviso "Cronômetro ligado" some daquele aparelho. Nos outros, tocar em **Parar** num aviso antigo só mostra "nenhum cronômetro ligado".
+  - O aviso de 3h substitui o "ao ligar" na tela (mesmo grupo de notificação), para não empilhar.
+  - No iPhone (sem botões): tocar no aviso 3 abre a página Sede; no aviso 4, o Início (onde fica o cronômetro).
+  - O aviso 3 diz há quanto tempo a sede está vazia ("há 2h", "há 4h"...).
+  - O limite do cronômetro (hoje 10h) vira uma função do banco usada pelo corte, pela tarefa que encerra e pelo aviso 5, para não ficar repetido em três lugares.
+
 ## O que fica para quem constrói
 
 - Nomes de tabelas, colunas e funções; índices; RLS seguindo o padrão (sem leitura direta onde não precisa; funções `security definer` com `search_path = ''`; erros com `P0002`).
 - A biblioteca de envio na Edge Function (ex.: `npm:web-push`) e o formato exato da mensagem.
 - Como o `pg_net` se autentica na função (segredo no Vault).
-- Limpeza dos avisos enviados antigos.
 - Textos de ajuda do bloco Notificações, seguindo o visual de Configurações.

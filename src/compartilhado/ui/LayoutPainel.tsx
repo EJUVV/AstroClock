@@ -13,6 +13,7 @@ import { useSessao } from '@/compartilhado/ui/RotaProtegida'
 import { Button } from '@/compartilhado/ui/shadcn/button'
 import { Drawer, DrawerContent, DrawerTitle } from '@/compartilhado/ui/shadcn/drawer'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/compartilhado/ui/shadcn/tooltip'
+import { useConfirmarAparelho } from '@/compartilhado/ui/useConfirmarAparelho'
 import { cn } from '@/compartilhado/ui/utils'
 
 export interface ItemMenu {
@@ -111,6 +112,7 @@ export function LayoutPainel({
   const location = useLocation()
   const [recolhido, setRecolhido] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
+  useConfirmarAparelho()
   const pagina = titulos.find((t) => location.pathname.startsWith(t.prefixo)) ?? titulos[titulos.length - 1]
   const naBarra = new Set(itensBarra.map((i) => i.para))
   const itensMais = itens.filter((i) => !naBarra.has(i.para))

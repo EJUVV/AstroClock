@@ -186,7 +186,7 @@ export interface SituacaoSetor {
 }
 
 // Notificações: 'todas' é o geral (desligado, nada chega); os outros são os avisos que a pessoa pode receber.
-// minhasNotificacoes devolve só os que a pessoa pode receber (nesta parte: todas, sede_aberta e sede_fechada).
+// minhasNotificacoes devolve só os que a pessoa pode receber (até a parte 2: todas, os da sede e os do cronômetro).
 export type TipoNotificacao =
   | 'todas'
   | 'sede_aberta'

@@ -71,9 +71,9 @@ export async function ativarNesteAparelho(): Promise<void> {
   }
 }
 
-// Chamada quando o aparelho já está ativado: registra de novo a inscrição para quem está logado agora.
-// Se outra pessoa usou este navegador e a sessão dela acabou sem sair(), os avisos dela param de chegar aqui.
-// Erros são ignorados (o aparelho continua aparecendo como ativado).
+// Chamada ao entrar no painel, quando o aparelho já está ativado: registra de novo a inscrição para quem
+// está logado agora. Se outra pessoa usou este navegador e a sessão dela acabou sem sair(), os avisos dela
+// param de chegar aqui. Erros são ignorados (o aparelho continua aparecendo como ativado).
 export async function confirmarNesteAparelho(): Promise<void> {
   if (loginFalso) return falso.confirmarNesteAparelho()
   try {
@@ -81,7 +81,21 @@ export async function confirmarNesteAparelho(): Promise<void> {
     const inscricao = await registro?.pushManager.getSubscription()
     if (inscricao) await registrarInscricao(inscricao)
   } catch {
-    // Tenta de novo na próxima vez que Configurações abrir.
+    // Tenta de novo na próxima vez que o site abrir.
+  }
+}
+
+// O cronômetro parou: fecha neste aparelho os avisos dele que ainda estão na tela (tag 'cronometro', ver
+// public/sw.js). Erros são ignorados.
+export async function fecharAvisosDoCronometro(): Promise<void> {
+  if (loginFalso) return falso.fecharAvisosDoCronometro()
+  try {
+    if (!('serviceWorker' in navigator)) return
+    const registro = await navigator.serviceWorker.getRegistration()
+    const avisos = await registro?.getNotifications({ tag: 'cronometro' })
+    avisos?.forEach((aviso) => aviso.close())
+  } catch {
+    // Sem permissão ou sem suporte: os avisos ficam até a pessoa dispensar.
   }
 }
 

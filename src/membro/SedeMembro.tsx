@@ -1,17 +1,32 @@
 import { useLocation } from 'react-router-dom'
 import { DoorClosedIcon, DoorOpenIcon, MapPinIcon, MapPinOffIcon } from 'lucide-react'
-import { quemEstaNaSede } from '@/compartilhado/api/presenca'
+import { toast } from 'sonner'
+import { fecharSede, quemEstaNaSede, situacaoDaSede } from '@/compartilhado/api/presenca'
 import { horaDe } from '@/compartilhado/datas'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/compartilhado/ui/shadcn/card'
 import { Skeleton } from '@/compartilhado/ui/shadcn/skeleton'
 import { EtiquetaSetor } from '@/compartilhado/ui/EtiquetaSetor'
+import { useAcaoDaNotificacao } from '@/compartilhado/ui/useAcaoDaNotificacao'
 import { FraseSede } from './FraseSede'
 import { usePresenca } from './usePresenca'
 
 function SedeMembro() {
-  const { naSede, sede, enviando, alternar, abrir, fechar } = usePresenca()
+  const { naSede, sede, enviando, alternar, abrir, fechar, atualizar } = usePresenca()
+  // Botão "Fechei" do aviso de sede vazia (?acao=fechar-sede). O aviso pode ser antigo: confere no banco.
+  useAcaoDaNotificacao('fechar-sede', async () => {
+    try {
+      if (!(await situacaoDaSede()).aberta) {
+        toast('A sede já está fechada')
+        return
+      }
+      await fecharSede()
+      toast.success('Sede fechada')
+    } finally {
+      atualizar()
+    }
+  })
   const carga = useCarregar(() => quemEstaNaSede(), [naSede, sede?.aberta], 60_000)
   const aberta = sede?.aberta ?? false
   // No painel do RH, o topo já mostra o título em todos os tamanhos de tela.

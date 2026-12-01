@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { BuildingIcon, LaptopIcon, PlayIcon, SquareIcon, TimerIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cronometroAtivo, iniciarCronometro, pararCronometro } from '@/compartilhado/api/cronometro'
+import { fecharAvisosDoCronometro } from '@/compartilhado/api/notificacoes'
 import { horaDe } from '@/compartilhado/datas'
 import type { Local, Registro } from '@/compartilhado/tipos'
 import { useCarregar } from '@/compartilhado/ui/demo'
 import { EstadoErro } from '@/compartilhado/ui/EstadoErro'
 import { Skeleton } from '@/compartilhado/ui/shadcn/skeleton'
+import { useAcaoDaNotificacao } from '@/compartilhado/ui/useAcaoDaNotificacao'
 import { cn } from '@/compartilhado/ui/utils'
 
 function relogio(desde: string, agora: number): string {
@@ -34,6 +36,20 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
     const id = setInterval(() => setAgora(Date.now()), 1000)
     return () => clearInterval(id)
   }, [atual])
+
+  // Botão "Parar" da notificação (?acao=parar-cronometro). O aviso pode ser antigo: confere no banco.
+  useAcaoDaNotificacao('parar-cronometro', async () => {
+    if (!(await cronometroAtivo())) {
+      setAtivo(null)
+      toast('Nenhum cronômetro ligado')
+      return
+    }
+    await pararCronometro()
+    setAtivo(null)
+    void fecharAvisosDoCronometro()
+    toast.success('Cronômetro parado')
+    onMudou?.()
+  })
 
   if (carga.status === 'carregando') return <Skeleton className="h-56 rounded-[24px]" />
   if (carga.status === 'erro') return <EstadoErro mensagem={carga.erro} onTentar={carga.recarregar} />
@@ -63,6 +79,7 @@ export function CartaoCronometro({ onMudou, preencher }: { onMudou?: () => void;
     try {
       await pararCronometro()
       setAtivo(null)
+      void fecharAvisosDoCronometro()
       toast.success('Registro salvo')
       onMudou?.()
     } catch (e) {

@@ -2,7 +2,9 @@
 -- AstroClock · teste das notificações, parte 1: base + sede aberta e fechada
 -- (seção 16 do regras-de-negocio.md; migração notificacoes_base)
 -- =============================================================================
--- Rode DEPOIS da migração notificacoes_base, no SQL Editor ou pelo CLI
+-- Rode DEPOIS das migrações notificacoes_base e notificacoes_cronometro (a lista
+-- de minhas_notificacoes e a tarefa do pg_cron já são as da parte 2), no SQL
+-- Editor ou pelo CLI
 -- (npx supabase db query --linked -f supabase/testes/teste-notificacoes.sql).
 -- Cria dados de teste (prefixo zz), confere pelos dois lados e desfaz tudo no
 -- final: não suja o banco. Terminou com "OK: notificações passou" = passou.
@@ -99,7 +101,8 @@ begin
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.notif.beto@ejuvv.com"}', true);
   select string_agg(x.tipo || '=' || x.ligada, ', ' order by x.tipo) into v_lista from public.minhas_notificacoes() x;
-  assert v_lista = 'sede_aberta=true, sede_fechada=true, todas=true',
+  -- (desde a parte 2, o membro vê também sede vazia e os avisos do cronômetro)
+  assert v_lista = 'cronometro_ligado=true, cronometro_limite=true, sede_aberta=true, sede_fechada=true, sede_vazia=true, todas=true',
     format('tudo deveria começar ligado (%s)', v_lista);
   perform public.ligar_notificacao('sede_fechada', false);
   select x.ligada into ok from public.minhas_notificacoes() x where x.tipo = 'sede_fechada';
@@ -109,7 +112,7 @@ begin
   perform public.ligar_notificacao('todas', false);
   perform public.ligar_notificacao('todas', false);   -- de novo não dá erro
   select string_agg(x.tipo || '=' || x.ligada, ', ' order by x.tipo) into v_lista from public.minhas_notificacoes() x;
-  assert v_lista = 'sede_aberta=true, sede_fechada=true, todas=false',
+  assert v_lista = 'sede_aberta=true, sede_fechada=true, sede_vazia=true, todas=false',
     format('Eva deveria ver só o geral desligado (%s)', v_lista);
 
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.notif.ana@ejuvv.com"}', true);
@@ -328,11 +331,12 @@ begin
   assert n = 2, format('com o endereço errado, "sede fechada" deveria ficar na fila (%s)', n);
   perform public.chamar_envio_se_pendente();   -- também não dá erro
 
-  -- A tarefa do pg_cron está agendada (num banco sem pg_cron, pula).
+  -- A tarefa do pg_cron está agendada (num banco sem pg_cron, pula). Desde a
+  -- parte 2 ela roda antes os avisos com horário.
   if to_regclass('cron.job') is not null then
     select count(*) into n from cron.job
      where jobname = 'enviar-notificacoes' and schedule = '*/5 * * * *'
-       and command = 'select public.chamar_envio_se_pendente()';
+       and command = 'select public.avisos_com_horario(); select public.chamar_envio_se_pendente();';
     assert n = 1, 'a tarefa enviar-notificacoes deveria estar agendada no pg_cron';
   end if;
 

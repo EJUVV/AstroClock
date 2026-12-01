@@ -1,24 +1,32 @@
 // FALSO: versão de demonstração, usada só com VITE_LOGIN_FALSO=true (ver notificacoes.ts)
 import type { EstadoAparelho, PreferenciaNotificacao, TipoNotificacao } from '../tipos.ts'
-import { atraso } from './dados-falsos.ts'
+import { atraso, perfilEfetivoFalso, perfilFalso } from './dados-falsos.ts'
 
-// Tudo começa ligado; a escolha fica só na memória (volta ao padrão ao recarregar).
-const preferencias: PreferenciaNotificacao[] = [
-  { tipo: 'todas', ligada: true },
-  { tipo: 'sede_aberta', ligada: true },
-  { tipo: 'sede_fechada', ligada: true },
-]
+// Tudo começa ligado; a escolha fica só na memória (volta ao padrão ao recarregar). Guarda só o que foi desligado.
+const desligadas = new Set<TipoNotificacao>()
+
+// Os mesmos avisos que minhas_notificacoes() devolve no banco: o geral e os da sede para todos; os do
+// cronômetro para quem tem cronômetro (membro e rh); "cronômetro para revisar" para quem revisa
+// (rh, quem dirige o RH e presidente).
+function meusTipos(): TipoNotificacao[] {
+  const perfil = perfilFalso()
+  if (!perfil) return []
+  const tipos: TipoNotificacao[] = ['todas', 'sede_aberta', 'sede_fechada', 'sede_vazia']
+  if (perfil === 'membro' || perfil === 'rh') tipos.push('cronometro_ligado', 'cronometro_limite')
+  if (perfil === 'rh' || perfil === 'presidente' || perfilEfetivoFalso() === 'diretor_rh') tipos.push('cronometro_revisao')
+  return tipos
+}
 
 export async function minhasNotificacoes(): Promise<PreferenciaNotificacao[]> {
   await atraso()
-  return preferencias.map((p) => ({ ...p }))
+  return meusTipos().map((tipo) => ({ tipo, ligada: !desligadas.has(tipo) }))
 }
 
 export async function ligarNotificacao(tipo: TipoNotificacao, ligada: boolean): Promise<void> {
   await atraso()
-  const preferencia = preferencias.find((p) => p.tipo === tipo)
-  if (!preferencia) throw new Error('Tipo de notificação inválido')
-  preferencia.ligada = ligada
+  if (!meusTipos().includes(tipo)) throw new Error('Tipo de notificação inválido')
+  if (ligada) desligadas.delete(tipo)
+  else desligadas.add(tipo)
 }
 
 // Na demonstração o aparelho nunca é inscrito.
@@ -33,5 +41,7 @@ export async function ativarNesteAparelho(): Promise<void> {
 }
 
 export async function confirmarNesteAparelho(): Promise<void> {}
+
+export async function fecharAvisosDoCronometro(): Promise<void> {}
 
 export async function desativarNesteAparelho(): Promise<void> {}

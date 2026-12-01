@@ -56,7 +56,7 @@ docs/                  documentação do projeto
 4. **Migrações nunca são editadas depois de aplicadas.** Para corrigir, crie uma migração nova. Ninguém cria ou altera tabelas pelo painel web do Supabase.
 5. **Funções de dados têm contrato fixo.** Ao trocar uma função de dados falsa pela real, mantenha exatamente o nome, os parâmetros e o formato do retorno definidos em `docs/arquitetura.md`.
 6. **Nunca coloque segredos no código.** Nada de chaves, senhas, connection strings ou `.env` em commits. Use placeholders e `.env.example`. A chave `service_role` do Supabase nunca vai para o front.
-7. **Nada é apagado de verdade.** Registros são cancelados (`cancelado = true`), membros são desativados (`ativo = false`). A única exceção decidida é o anexo de requerimento, apagado na aprovação porque pode conter dado de saúde.
+7. **Nada é apagado de verdade.** Registros são cancelados (`cancelado = true`), membros são desativados (`ativo = false`). As exceções decididas são o anexo de requerimento, apagado na aprovação porque pode conter dado de saúde; os avisos das notificações (`fila_notificacoes`), apagados 30 dias depois de criados; e os aparelhos das notificações (`aparelhos_notificacao`), apagados quando a pessoa sai da conta naquele aparelho, quando o serviço de entrega diz que venceram ou quando a pessoa é desativada.
 
 ## Convenções de código
 

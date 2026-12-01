@@ -3,7 +3,6 @@ import { BellIcon, CheckIcon, RotateCwIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   ativarNesteAparelho,
-  confirmarNesteAparelho,
   estadoNesteAparelho,
   ligarNotificacao,
   minhasNotificacoes,
@@ -15,10 +14,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/compartilhado/ui/shadcn/switch'
 import { cn } from '@/compartilhado/ui/utils'
 
-// Nome de cada aviso na tela (os das partes 2 e 3 entram aqui).
+// Nome de cada aviso na tela (os da parte 3 entram aqui).
 const NOMES: Partial<Record<TipoNotificacao, string>> = {
   sede_aberta: 'Sede aberta',
   sede_fechada: 'Sede fechada',
+  sede_vazia: 'Sede vazia há 2h',
+  cronometro_ligado: 'Cronômetro ligado',
+  cronometro_limite: 'Cronômetro perto do limite',
+  cronometro_revisao: 'Cronômetro para revisar',
 }
 
 const TEXTO_APARELHO: Record<EstadoAparelho, string> = {
@@ -36,13 +39,10 @@ export function CartaoNotificacoes() {
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
 
+  // A inscrição deste aparelho passa a ser de quem está logado ao entrar no painel (useConfirmarAparelho).
   useEffect(() => {
     estadoNesteAparelho()
-      .then((estado) => {
-        setAparelho(estado)
-        // Garante que a inscrição deste aparelho é de quem está logado agora.
-        if (estado === 'ativado') void confirmarNesteAparelho()
-      })
+      .then(setAparelho)
       .catch(() => setAparelho('desativado'))
   }, [])
 
