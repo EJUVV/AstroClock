@@ -8,11 +8,14 @@ Onde paramos (27/11/2026, semana 4): **o cálculo semanal (B9), o cronômetro qu
 
 ### Feito em 01/12/2026
 
+- **Notificações, parte 2, em produção** (detalhes abaixo). Próximo: testar no celular, avisar os membros e a parte 3.
+
 - **Notificações, parte 2** (plano `docs/superpowers/plans/2026-11-30-notificacoes-parte-2.md`; branch `feat/notificacoes-parte-2`): avisos 3 (sede vazia há 2h, com **Fechei** e **Continua aberta**), 4 (cronômetro ligado e ligado há 3h, com **Parar**), 5 (perto do limite e em revisão) e 10 (cronômetro para revisar); limpeza dos avisos com mais de 30 dias; aparelhos apagados ao desativar; aparelho confirmado ao entrar no painel. Tarefas 1 a 4 feitas em 30/11 e 01/12.
   - **No `horas-dev` (01/12):** migrações `20261130230000_notificacoes_cronometro` e `20261130230100_notificacoes_sede_vazia` aplicadas pelo arquivo + `migration repair`; as 10 suítes passaram; tarefas `enviar-notificacoes` (a cada 5 min) e `limpar-notificacoes` (`0 6 * * *`) conferidas; função `enviar-notificacoes` publicada; chamada do banco à função conferida (200).
   - **Testado de verdade em 01/12** pelo Victor na prévia `astro-clock-ygpblpjth-ejuvv.vercel.app` (Chrome no Windows), com a IA ajustando horários no `horas-dev` e agindo como a Ana Lima: os 7 testes passaram (cronômetro ligado com **Parar**, que para e mostra "Cronômetro parado"; o de 3h substitui o anterior; perto do limite; em revisão abre Registros; **Parar** num aviso antigo mostra "Nenhum cronômetro ligado"; "Cronômetro para revisar" chega para o `rh` e abre a revisão; sede vazia com **Continua aberta** só fecha a notificação e **Fechei** fecha a sede). No Windows, na central de notificações, os botões aparecem só ao abrir o aviso (setinha). Os registros de teste foram cancelados.
   - **Para a prévia entrar com Google:** o Victor adicionou `https://astro-clock-ygpblpjth-ejuvv.vercel.app/**` nas Redirect URLs do `horas-dev` (sem isso, o login voltava para `localhost:3000`). A prévia pede login da Vercel: abrir no perfil do Chrome logado com a conta `projetos` (o plano grátis só libera 1 pessoa de fora). O login de teste com `projetos@ejuvv.com` criou um usuário sem cadastro de membro no `horas-dev`.
-  - **Falta:** PR e merge; produção (backup, as duas migrações, função no `horas-prod`, conferir a tarefa e uma chamada 200); testar no celular.
+  - **Na `main` pelo PR #22 e ligado na produção em 01/12:** backup manual (verde) antes; no `horas-prod`, as duas migrações aplicadas pelo arquivo (numa transação só) e registradas com `migration repair`; conferidos `limite_do_cronometro()` = 10h, os gatilhos `registros_avisar_cronometro` e `membros_apagar_aparelhos` e as tarefas `enviar-notificacoes` (a cada 5 min) e `limpar-notificacoes` (`0 6 * * *`); função `enviar-notificacoes` publicada; chamada do banco à função conferida (200). O site novo foi publicado pela Vercel com o merge e funciona com o banco antigo.
+  - **Falta:** testar no celular (Android e iPhone com o app instalado); avisar os membros dos avisos novos (começam ligados para quem já ativou; cada um desliga em Configurações). Depois: parte 3 (meta, pódio, requerimentos).
 
 ### Feito em 30/11/2026
 
