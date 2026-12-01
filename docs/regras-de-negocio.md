@@ -270,14 +270,14 @@ Decidido pelo líder do projeto em 30/11/2026. Desenho em [`superpowers/specs/20
 | --- | --- | --- | --- | --- |
 | 1 | "Bernardo abriu a sede" | todas as pessoas ativas, menos quem abriu | na hora | no ar desde 30/11 |
 | 2 | "Ana fechou a sede" | todas as pessoas ativas, menos quem fechou | na hora; o fechamento automático da meia-noite não avisa | no ar desde 30/11 |
-| 3 | "A sede está aberta e ninguém marcou presença há 2h", botões **Fechei** e **Continua aberta** | quem abriu | sede aberta e vazia há 2h; repete a cada 2h enquanto continuar vazia | parte 2, em construção |
-| 4 | "Cronômetro ligado desde 14:05", botão **Parar** | a própria pessoa | ao ligar e com 3h ligado | parte 2, em construção |
-| 5 | "Seu cronômetro para sozinho em 1h"; depois "Seu cronômetro parou sozinho e foi para revisão" | a própria pessoa | 1h antes do limite (hoje 10h); quando vai para revisão | parte 2, em construção |
-| 6 | "Faltam 3h no total e 2h na sede para a meta da semana" | quem tem meta (`membro`, `rh`) e ainda não cumpriu | quinta 17h e domingo 10h (Brasília) | parte 3, ainda não sai |
-| 7 | "Você entrou no pódio do setor (2º)" / "...no pódio da EJ (4º)" | a própria pessoa | ao entrar num pódio, **a partir da 2ª semana do mês**; no máximo uma vez por mês para cada pódio | parte 3, ainda não sai |
-| 8 | "Novo requerimento de Bernardo" | todo o RH (perfil `rh` + quem dirige o RH, seção 7) | na hora | parte 3, ainda não sai |
-| 9 | "Seu requerimento foi aprovado" / "Seu requerimento foi reprovado: motivo" | quem pediu | na hora | parte 3, ainda não sai |
-| 10 | "Cronômetro do Caio parou sozinho e espera revisão" | quem revisa: `rh`, quem dirige o RH e `presidente` | na hora | parte 2, em construção |
+| 3 | "A sede está aberta e ninguém marcou presença há 2h", botões **Fechei** e **Continua aberta** | quem abriu | sede aberta e vazia há 2h; repete a cada 2h enquanto continuar vazia | no ar desde 01/12 |
+| 4 | "Cronômetro ligado desde 14:05", botão **Parar** | a própria pessoa | ao ligar e com 3h ligado | no ar desde 01/12 |
+| 5 | "Seu cronômetro para sozinho em 1h"; depois "Seu cronômetro parou sozinho e foi para revisão" | a própria pessoa | 1h antes do limite (hoje 10h); quando vai para revisão | no ar desde 01/12 |
+| 6 | "Faltam 3h no total e 2h na sede para a meta da semana" | quem tem meta (`membro`, `rh`) e ainda não cumpriu | quinta 17h e domingo 10h (Brasília) | parte 3, em construção |
+| 7 | "Você entrou no pódio do setor (2º)" / "...no pódio da EJ (4º)" | a própria pessoa | ao entrar num pódio, **a partir da 2ª semana do mês**; no máximo uma vez por mês para cada pódio | parte 3, em construção |
+| 8 | "Novo requerimento de Bernardo" | todo o RH (perfil `rh` + quem dirige o RH, seção 7) | na hora | parte 3, em construção |
+| 9 | "Seu requerimento foi aprovado" / "Seu requerimento foi reprovado: motivo" | quem pediu | na hora | parte 3, em construção |
+| 10 | "Cronômetro do Caio parou sozinho e espera revisão" | quem revisa: `rh`, quem dirige o RH e `presidente` | na hora | no ar desde 01/12 |
 
 Detalhes:
 

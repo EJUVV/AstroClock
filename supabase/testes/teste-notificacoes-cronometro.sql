@@ -287,7 +287,7 @@ begin
   ---------------------------------------------------------------------------
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.cron.caio@ejuvv.com"}', true);
-  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x;
+  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x where x.tipo not in ('lembrete_meta', 'podio', 'requerimento_respondido', 'requerimento_novo'); -- os da parte 3: teste-notificacoes-requerimentos
   assert v_lista = 'todas, sede_aberta, sede_fechada, sede_vazia, cronometro_ligado, cronometro_limite',
     format('o membro deveria ver os avisos da sede e do próprio cronômetro (%s)', v_lista);
   begin
@@ -299,17 +299,17 @@ begin
   assert msg like 'P0002:%inválido%', format('o membro não deveria desligar um aviso que não recebe (%s)', msg);
 
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.cron.rita@ejuvv.com"}', true);
-  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x;
+  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x where x.tipo not in ('lembrete_meta', 'podio', 'requerimento_respondido', 'requerimento_novo');
   assert v_lista = 'todas, sede_aberta, sede_fechada, sede_vazia, cronometro_ligado, cronometro_limite, cronometro_revisao',
     format('a rh deveria ver também o aviso para revisar (%s)', v_lista);
 
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.cron.dora@ejuvv.com"}', true);
-  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x;
+  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x where x.tipo not in ('lembrete_meta', 'podio', 'requerimento_respondido', 'requerimento_novo');
   assert v_lista = 'todas, sede_aberta, sede_fechada, sede_vazia, cronometro_revisao',
     format('quem dirige o RH deveria ver o aviso para revisar e não os do cronômetro (%s)', v_lista);
 
   perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.cron.pedro@ejuvv.com"}', true);
-  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x;
+  select string_agg(x.tipo, ', ') into v_lista from public.minhas_notificacoes() x where x.tipo not in ('lembrete_meta', 'podio', 'requerimento_respondido', 'requerimento_novo');
   assert v_lista = 'todas, sede_aberta, sede_fechada, sede_vazia, cronometro_revisao',
     format('o presidente deveria ver o aviso para revisar e não os do cronômetro (%s)', v_lista);
 
