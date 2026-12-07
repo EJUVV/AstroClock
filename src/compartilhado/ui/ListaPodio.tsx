@@ -1,6 +1,7 @@
 import { formatarHoras } from '@/compartilhado/datas'
 import type { LinhaPodio } from '@/compartilhado/tipos'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
+import { MarcaSelo } from '@/compartilhado/ui/SeloMembro'
 import { cn } from '@/compartilhado/ui/utils'
 import { EtiquetaSetor } from '@/compartilhado/ui/EtiquetaSetor'
 
@@ -37,6 +38,7 @@ export function ListaPodio({ linhas, destaqueId }: { linhas: LinhaPodio[]; desta
               {l.nome}
               {l.membroId === destaqueId && <span className="font-normal text-muted-foreground"> (você)</span>}
             </p>
+            <MarcaSelo membroId={l.membroId} className="mb-0.5" />
             <EtiquetaSetor setor={l.setor} className="max-w-full text-xs text-muted-foreground" />
           </div>
           <span className="shrink-0 text-sm font-bold tabular-nums">{formatarHoras(l.horasTotal)}</span>

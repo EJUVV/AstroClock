@@ -14,6 +14,7 @@ import {
 import { diaMes, formatarHoras, rotuloSemana, semanaAtual, somarDias } from '@/compartilhado/datas'
 import type { NovoRegistro, Registro } from '@/compartilhado/tipos'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
+import { CartaoSelo } from '@/compartilhado/ui/SeloMembro'
 import { GraficoColunas } from '@/compartilhado/ui/GraficoColunas'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { EstadoVazio } from '@/compartilhado/ui/EstadoVazio'
@@ -99,6 +100,7 @@ function DetalheMembro() {
                   <StatusPill tom="neutro">{NOME_PERFIL[m.perfil]}</StatusPill>
                   {m.ativo ? <StatusPill tom="sucesso">Ativo</StatusPill> : <StatusPill tom="neutro">Desativado</StatusPill>}
                 </div>
+                <CartaoSelo membroId={m.id} className="basis-full" />
               </CardContent>
             </Card>
           )

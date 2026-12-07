@@ -931,6 +931,14 @@ export type Database = {
         }
       }
       segunda_da_semana: { Args: { p_dia: string }; Returns: string }
+      selos_dos_membros: {
+        Args: never
+        Returns: {
+          horas_total: number
+          membro_id: string
+          selo: number
+        }[]
+      }
       semanas_seguidas_abaixo: {
         Args: { p_semana: string }
         Returns: {
