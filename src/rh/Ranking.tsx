@@ -5,6 +5,7 @@ import { rankingDosSetores } from '@/compartilhado/api/ranking'
 import { rankingDoMes } from '@/compartilhado/api/rh'
 import { mesAtual, rotuloMes, somarMeses } from '@/compartilhado/datas'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
+import { MarcaSelo } from '@/compartilhado/ui/SeloMembro'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { Horas } from '@/compartilhado/ui/Horas'
 import { NotaEmAberto } from '@/compartilhado/ui/NotaEmAberto'
@@ -136,6 +137,7 @@ function Ranking() {
                                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-normal">
                                   <AvatarMembro nome={l.membro.nome} membroId={l.membro.id} className="size-8 max-sm:hidden" />
                                   <span className="font-semibold">{l.membro.nome}</span>
+                                  <MarcaSelo membroId={l.membro.id} className="max-sm:hidden" />
                                   {/* No celular, só "dispensada": o selo inteiro não quebra linha e empurrava a tabela para os lados. */}
                                   {l.dispensado && (
                                     <StatusPill tom="neutro">
