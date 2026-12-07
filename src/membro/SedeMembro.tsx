@@ -60,7 +60,7 @@ function SedeMembro() {
                 type="button"
                 onClick={() => void alternar()}
                 disabled={enviando || naSede === null}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
+                className="flex h-12 items-center sm:flex-1 justify-center gap-2 rounded-full bg-white text-sm font-bold text-[#5B3FD9] shadow-md transition-transform active:scale-95 disabled:opacity-60"
               >
                 {naSede ? <MapPinOffIcon className="size-4" /> : <MapPinIcon className="size-4" />}
                 {naSede ? 'Saí da sede' : 'Estou na sede'}
@@ -69,7 +69,7 @@ function SedeMembro() {
                 type="button"
                 onClick={() => void fechar()}
                 disabled={enviando || sede === null}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-60"
+                className="flex h-12 items-center sm:flex-1 justify-center gap-2 rounded-full border border-white/60 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-60"
               >
                 <DoorClosedIcon className="size-4" /> Fechei a sede
               </button>
