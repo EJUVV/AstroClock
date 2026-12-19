@@ -145,6 +145,8 @@ export function BotaoSedeTopo() {
       onClick={() => void alternar()}
       disabled={enviando || naSede === null}
       aria-label={naSede ? 'Saí da sede' : 'Estou na sede'}
+      // No celular o botão vira só o ícone: 48 px (como os da aba Sede) para dar para tocar com o dedo.
+      className="max-sm:size-12 max-sm:px-0"
     >
       {naSede ? <MapPinOffIcon data-icon="inline-start" /> : <MapPinIcon data-icon="inline-start" />}
       {/* No celular, só o ícone, para o título do topo caber. */}
