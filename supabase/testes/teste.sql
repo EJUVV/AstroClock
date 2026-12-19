@@ -1,5 +1,5 @@
 -- =============================================================================
--- AstroClock · teste do banco (B3, B6, B7, B7.1, cálculo da semana e B10)
+-- AstroClock · teste do banco (B3, B6, B7, B7.1, cálculo da semana, B10 e B15)
 -- 5 perfis, membros, setores, metas, lista_de_metas, historico_setor,
 -- meus_dados(), meu_setor_id(), elegibilidade, registros (pelo site e pelas
 -- funções do RH), auditoria, 1 presidente e (desde as diretorias acumuladas)
@@ -95,6 +95,8 @@ declare
   pr         record;
   v_meta     public.metas;
   v_meta2    public.metas;
+  v_meta3    public.metas;
+  n1         int;
   eu         record;
 begin
   begin   -- tudo o que o teste faz fica neste bloco e é desfeito no fim
@@ -768,6 +770,111 @@ begin
   assert n = 1, format('lista_de_metas: deveria ter 1 linha por semana (tem %s)', n);
   select l.horas_total into x from public.lista_de_metas l where l.vigente_desde = prox;
   assert x = 12, format('lista_de_metas: deveria mostrar a versão mais nova (mostrou %s)', x);
+
+  -- B15. Cancelar meta programada (decidido em 25/11): só o diretor do RH, só
+  -- semana que não começou; cancela todas as versões e nada é apagado
+  select count(*) into n0 from public.metas where vigente_desde = prox;         -- 10/5 (de ontem) e 12/6
+  select count(*) into n1 from public.metas where vigente_desde = prox + 14;    -- 11/5
+
+  begin
+    perform public.cancelar_meta(seg);
+    raise exception 'FALHOU: cancelou a meta da semana atual';
+  exception when check_violation then null;
+  end;
+
+  begin
+    perform public.cancelar_meta(seg - 7);
+    raise exception 'FALHOU: cancelou a meta de uma semana que já passou';
+  exception when check_violation then null;
+  end;
+
+  begin
+    perform public.cancelar_meta(null);
+    raise exception 'FALHOU: cancelou sem dizer a semana';
+  exception when check_violation then null;
+  end;
+
+  begin
+    perform public.cancelar_meta(prox + 7 * 520);   -- daqui a uns 10 anos: sem meta
+    raise exception 'FALHOU: cancelar_meta não avisou que a semana não tem meta';
+  exception when no_data_found then null;
+  end;
+
+  begin
+    update public.metas set cancelada = true where id = v_meta.id;
+    raise exception 'FALHOU: o site cancelou a meta direto na tabela (só pela função)';
+  exception when insufficient_privilege then null;
+  end;
+
+  insert into public.metas (horas_total, horas_sede, vigente_desde, cancelada) values (9, 3, prox + 21, true)
+  returning * into v_meta3;
+  assert not v_meta3.cancelada, 'meta: o site criou uma meta já cancelada';
+
+  -- rh e membro não cancelam
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.teste.rh@ejuvv.com"}', true);
+  begin
+    perform public.cancelar_meta(prox);
+    raise exception 'FALHOU: o rh cancelou meta (só o diretor do RH cancela)';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.teste.membro@ejuvv.com"}', true);
+  begin
+    perform public.cancelar_meta(prox);
+    raise exception 'FALHOU: membro cancelou meta';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claims', '{"role":"authenticated","email":"zz.teste.diretora@ejuvv.com"}', true);
+
+  -- a diretora cancela a de prox+14: some da lista, fica no histórico e volta a
+  -- valer a anterior (10h/0h, de prox+7)
+  select mt.horas_total, mt.horas_sede into pr from public.meta_da_semana(prox + 14) mt;
+  assert pr.horas_total = 11 and pr.horas_sede = 5,
+    format('meta_da_semana: prox+14 deveria valer 11h/5h antes de cancelar (veio %s/%s)', pr.horas_total, pr.horas_sede);
+  perform public.cancelar_meta(prox + 14);
+  select count(*) into n from public.lista_de_metas where vigente_desde = prox + 14;
+  assert n = 0, 'lista_de_metas: a meta cancelada continuou na lista';
+  select count(*) into n from public.metas where vigente_desde = prox + 14 and cancelada;
+  assert n = n1, format('cancelar_meta: as %s versões deveriam continuar no histórico, canceladas (tem %s)', n1, n);
+  select mt.horas_total, mt.horas_sede into pr from public.meta_da_semana(prox + 14) mt;
+  assert pr.horas_total = 10 and pr.horas_sede = 0,
+    format('meta_da_semana: depois de cancelar, deveria voltar a anterior, 10h/0h (veio %s/%s)', pr.horas_total, pr.horas_sede);
+
+  -- a semana que vem tem 2 versões: cancela as duas e vale a meta desta semana
+  perform public.cancelar_meta(prox);
+  select count(*) into n from public.metas where vigente_desde = prox and cancelada;
+  assert n = n0, format('cancelar_meta: deveria cancelar as %s versões da semana (cancelou %s)', n0, n);
+  select count(*) into n from public.lista_de_metas where vigente_desde = prox;
+  assert n = 0, 'lista_de_metas: sobrou versão da semana cancelada';
+  assert (select (mt.horas_total, mt.horas_sede) from public.meta_da_semana(prox) mt)
+         is not distinct from
+         (select (mt.horas_total, mt.horas_sede) from public.meta_da_semana(seg) mt),
+    'meta_da_semana: com a semana que vem cancelada, deveria valer a meta desta semana';
+
+  begin
+    perform public.cancelar_meta(prox);
+    raise exception 'FALHOU: cancelou de novo uma semana já cancelada';
+  exception when no_data_found then null;
+  end;
+
+  -- auditoria: 1 linha por versão, com quem cancelou e o antes/depois
+  select count(*) into n from public.auditoria a
+   where a.tabela = 'metas' and a.acao = 'cancelar_meta' and a.quem = c_diretora and a.motivo ~ '\S'
+     and (a.antes ->> 'cancelada')::boolean = false and (a.depois ->> 'cancelada')::boolean = true;
+  assert n = n0 + n1, format('auditoria: deveria ter %s linhas de meta cancelada (tem %s)', n0 + n1, n);
+
+  -- depois de cancelar, dá para programar de novo: a nova vale
+  insert into public.metas (horas_total, horas_sede, vigente_desde) values (9, 4, prox);
+  select l.horas_total into x from public.lista_de_metas l where l.vigente_desde = prox;
+  assert x = 9, format('lista_de_metas: a meta programada de novo deveria valer (mostrou %s)', x);
+
+  -- só a versão mais nova cancelada (direto no banco): volta a valer a anterior da mesma semana
+  insert into public.metas (horas_total, horas_sede, vigente_desde) values (13, 6, prox + 7)
+  returning * into v_meta3;
+  perform set_config('role', 'none', true);
+  update public.metas set criado_em = now() + interval '1 second', cancelada = true where id = v_meta3.id;
+  perform set_config('role', 'authenticated', true);
+  select l.horas_total into x from public.lista_de_metas l where l.vigente_desde = prox + 7;
+  assert x = 10, format('lista_de_metas: com a versão nova cancelada, deveria voltar a anterior da mesma semana, 10h (mostrou %s)', x);
 
   -- setores
   insert into public.setores (nome) values ('zz Setor D');
@@ -1645,6 +1752,9 @@ begin
     and (p.prorettype in ('trigger'::regtype, 'event_trigger'::regtype)
          or p.proname in ('exigir_rh_com_motivo', 'encerrar_cronometros_esquecidos'));
   assert v_lista is null, format('o site consegue chamar estas funções internas: %s', v_lista);
+
+  assert has_function_privilege('authenticated', 'public.cancelar_meta(date)', 'execute'),
+    'o site (diretor do RH) deveria conseguir chamar cancelar_meta';
 
   -- a tarefa do pg_cron está agendada (num banco sem pg_cron, pula)
   if to_regclass('cron.job') is not null then
