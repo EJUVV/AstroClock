@@ -181,7 +181,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 
 ### Ranking
 
-- Objetivo: motivar os membros a registrar mais horas. Ninguém vê quem está no fim, só o RH, a presidência e o diretor do setor (lista completa).
+- Objetivo: motivar os membros a registrar mais horas. Ninguém vê quem está no fim, só o RH, a presidência e o diretor do setor (lista completa). Exceção: ao abrir um setor no ranking dos setores, todos veem as horas de cada membro dele (abaixo, 17/12/2026).
 - Período: **mês**. A semana conta no mês da segunda-feira.
 - Entra no ranking do mês quem é elegível (seção 8) em pelo menos uma semana do mês que já tenha meta. Diretores e presidência ficam de fora.
 - Ordem: **horas totais**; desempate por **horas na sede**; depois, **quem chegou primeiro** (quem terminou antes, no mês, o último registro que conta); dispensados no fim.
@@ -196,6 +196,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - Todos os setores ativos, ordenados pela **média de horas totais por membro no mês**; desempate pela média de horas na sede e, se ainda empatar, pelo nome do setor. Sem posição repetida (27/11/2026).
 - A média conta os membros que entram no ranking do setor, **sem os dispensados**. Setor sem ninguém que conte não aparece. **Setores pequenos aparecem normalmente**, por menos membros que tenham (decidido pelo líder do projeto em 27/11/2026).
 - **Todos veem** (membros, diretores, RH e presidência), num gráfico de barras e numa lista. Decidido pelo líder do projeto em 24/11/2026.
+- **Ao abrir um setor**, aparecem as horas que cada membro dele somou no mês (total e na sede), para valorizar a contribuição de cada um em setores grandes, onde a média quase não muda. Entram todos os que entram no ranking do setor, **inclusive os dispensados**. Mostra **só o nome e as horas**: não mostra quanto cada um pesou na média nem quem foi dispensado. **Qualquer pessoa logada pode abrir qualquer setor.** Respondido pelo líder do projeto em 17/12/2026 (pedido de 04/12/2026).
 
 ### Selos [FASE 2]
 

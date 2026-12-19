@@ -135,6 +135,8 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 
 **Banco novo (`horas-prod` e `db reset`):** os setores não nascem nas migrações, então a migração não marca o setor RH nem cria diretorias num banco vazio. Depois de criar os setores, é preciso marcar o setor RH (`eh_rh = true`, só direto no banco) e registrar a diretoria do primeiro diretor do RH (linha em `diretorias` e linha aberta em `historico_diretorias`); sem isso ninguém tem os poderes do RH. O passo está na B14 (`tarefas-semanas-2-a-4.md`) e o `seed.sql` faz o mesmo para o `horas-dev`.
 
+**Horas de cada membro no ranking dos setores** (seção 12 do `regras-de-negocio.md`; migração `horas_dos_membros_do_setor`, 17/12): `horas_dos_membros_do_setor(p_mes, p_setor)` devolve `membro_id`, `nome`, `horas_total` e `horas_sede` de cada membro do setor que entra no ranking do mês (`ranking_interno`), **inclusive os dispensados**, sem dizer quem é dispensado e nunca o e-mail. `p_setor` é o **nome** do setor, como o `ranking_dos_setores` devolve (sem diferenciar maiúsculas); setor inativo ou que não existe não devolve nada. Ordem do ranking (horas totais, horas na sede, quem chegou primeiro, nome), sem separar os dispensados no fim. Qualquer pessoa logada e ativa chama, para qualquer setor, como o `ranking_dos_setores`; sem login ou desativado, nada. A função de dados no `ranking.ts` e a tela (aba Setores do membro e do RH) ficam para o Guilherme e o Johannes.
+
 Funções auxiliares que já existem no `horas-dev` (conferido em 10/11/2026; atualizado com as diretorias acumuladas em 26/11/2026), todas filtrando pelo e-mail de `auth.jwt()` e `ativo = true`:
 
 | Função | O que devolve |
