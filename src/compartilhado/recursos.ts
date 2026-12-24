@@ -9,3 +9,9 @@ export const temRequerimentos = true // requerimentos: real desde 27/11/2026 (B8
 // notificações: no login real, só onde VITE_NOTIFICACOES=true (site de teste, no horas-dev). Virar
 // `true` depois de aplicar a notificacoes_base no horas-prod e pôr a chave pública na produção.
 export const temNotificacoes = loginFalso || import.meta.env.VITE_NOTIFICACOES === 'true'
+// Site ligado ao horas-dev (site de teste). Para o que está na main, mas ainda não foi para a produção.
+const noHorasDev = String(import.meta.env.VITE_SUPABASE_URL ?? '').includes('cwvnzzqpqohvqjzigalu')
+// selos de horas: a migração 20261224120000_selos_de_horas só está no horas-dev. Virar `true` depois de
+// aplicá-la no horas-prod.
+export const temSelos = loginFalso || noHorasDev
+export const temHorasPorSetor = true // horas de cada membro ao abrir um setor: real desde 24/12/2026 (horas-dev e horas-prod)

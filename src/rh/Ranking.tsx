@@ -6,6 +6,7 @@ import { rankingDoMes } from '@/compartilhado/api/rh'
 import { mesAtual, rotuloMes, somarMeses } from '@/compartilhado/datas'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
 import { MarcaSelo } from '@/compartilhado/ui/SeloMembro'
+import { temHorasPorSetor } from '@/compartilhado/recursos'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { Horas } from '@/compartilhado/ui/Horas'
 import { NotaEmAberto } from '@/compartilhado/ui/NotaEmAberto'
@@ -174,10 +175,10 @@ function Ranking() {
             <CardContent className="flex flex-col gap-4">
               <div>
                 <p className="text-lg font-semibold">Ranking dos setores</p>
-                <p className="text-sm text-muted-foreground">Média de horas por membro no mês. Quem foi dispensado não entra na conta.</p>
+                <p className="text-sm text-muted-foreground">Média de horas por membro no mês. Quem foi dispensado não entra na conta.{temHorasPorSetor && ' Abra um setor para ver as horas de cada membro.'}</p>
               </div>
               <Carregavel carga={setores} esqueleto={<Skeleton className="h-72 rounded-[24px]" />}>
-                {(linhas) => <RankingSetores linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} />}
+                {(linhas) => <RankingSetores key={mes} linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} mes={mes} />}
               </Carregavel>
             </CardContent>
           </Card>

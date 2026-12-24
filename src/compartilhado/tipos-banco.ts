@@ -696,6 +696,15 @@ export type Database = {
           setor_id: string
         }[]
       }
+      horas_dos_membros_do_setor: {
+        Args: { p_mes: string; p_setor: string }
+        Returns: {
+          horas_sede: number
+          horas_total: number
+          membro_id: string
+          nome: string
+        }[]
+      }
       horas_por_dia: {
         Args: { p_semana: string }
         Returns: {

@@ -2,6 +2,7 @@
 // (mesmo jeito das fotos, ver fotos.ts). As horas mudam devagar, então a busca é refeita depois de 5 min.
 import { useEffect, useSyncExternalStore } from 'react'
 import { selosDosMembros } from '@/compartilhado/api/selos'
+import { temSelos } from '@/compartilhado/recursos'
 import type { SeloDoMembro } from '@/compartilhado/selos'
 
 const VALIDADE_MS = 5 * 60 * 1000
@@ -37,7 +38,7 @@ function assinar(aviso: () => void) {
   return () => avisos.delete(aviso)
 }
 
-// Os horas e o selo de uma pessoa (null = ainda não chegou, ou a pessoa não está ativa).
+// As horas e o selo de uma pessoa (null = ainda não chegou, ou a pessoa não está ativa).
 export function useSeloDoMembro(membroId: string | null | undefined): SeloDoMembro | null {
   const atual = useSyncExternalStore(
     assinar,
@@ -45,7 +46,7 @@ export function useSeloDoMembro(membroId: string | null | undefined): SeloDoMemb
     () => null,
   )
   useEffect(() => {
-    if (membroId && Date.now() - buscadoEm > VALIDADE_MS) void recarregarSelos()
+    if (temSelos && membroId && Date.now() - buscadoEm > VALIDADE_MS) void recarregarSelos()
   }, [membroId])
   return atual
 }

@@ -35,7 +35,7 @@ export function MarcaSelo({ membroId, className }: { membroId: string | null | u
 export function CartaoSelo({ membroId, className }: { membroId: string | null | undefined; className?: string }) {
   const s = useSeloDoMembro(membroId)
   if (!s) return null
-  const proximo = proximoSelo(s)
+  const proximo = s.horasTotal === null ? null : proximoSelo(s.selo, s.horasTotal)
   const atual = s.selo === 0 ? null : VISUAL[s.selo]
   const Icone = atual?.Icone ?? SparklesIcon
   return (
@@ -46,19 +46,18 @@ export function CartaoSelo({ membroId, className }: { membroId: string | null | 
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{s.selo === 0 ? 'Ainda sem selo' : TITULOS_DOS_SELOS[s.selo]}</p>
-          <p className="text-sm text-muted-foreground">{formatarHoras(s.horasTotal)} no total desde a entrada</p>
+          {s.horasTotal !== null && <p className="text-sm text-muted-foreground">{formatarHoras(s.horasTotal)} no total desde a entrada</p>}
         </div>
       </div>
-      {proximo ? (
+      {proximo && (
         <div className="flex flex-col gap-1.5">
           <Progress value={Math.round(proximo.fracao * 100)} />
           <p className="text-xs text-muted-foreground">
             Faltam {formatarHoras(proximo.faltam)} para <span className="font-semibold">{proximo.titulo}</span> ({proximo.limite} horas)
           </p>
         </div>
-      ) : (
-        <p className="text-xs text-muted-foreground">Você chegou ao maior selo. Obrigado por tudo!</p>
       )}
+      {s.selo === 400 && <p className="text-xs text-muted-foreground">Maior selo alcançado.</p>}
     </div>
   )
 }

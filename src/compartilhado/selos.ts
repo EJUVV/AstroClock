@@ -11,7 +11,8 @@ export const TITULOS_DOS_SELOS: Record<LimiteDeSelo, string> = {
 }
 
 export interface SeloDoMembro {
-  horasTotal: number // horas de sempre, desde a entrada na EJUVV
+  // horas de sempre, desde a entrada na EJUVV; null = quem está vendo só pode ver o selo
+  horasTotal: number | null
   selo: 0 | LimiteDeSelo // 0 = ainda sem selo
 }
 
@@ -23,15 +24,15 @@ export interface ProximoSelo {
 }
 
 // null = já tem o maior selo.
-export function proximoSelo(s: SeloDoMembro): ProximoSelo | null {
-  const limite = LIMITES_DOS_SELOS.find((l) => l > s.horasTotal)
+export function proximoSelo(selo: SeloDoMembro['selo'], horasTotal: number): ProximoSelo | null {
+  const limite = LIMITES_DOS_SELOS.find((l) => l > horasTotal)
   if (!limite) return null
-  const base = s.selo
+  const base = selo
   return {
     limite,
     titulo: TITULOS_DOS_SELOS[limite],
-    faltam: limite - s.horasTotal,
-    fracao: Math.min(1, Math.max(0, (s.horasTotal - base) / (limite - base))),
+    faltam: limite - horasTotal,
+    fracao: Math.min(1, Math.max(0, (horasTotal - base) / (limite - base))),
   }
 }
 
