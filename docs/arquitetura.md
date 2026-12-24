@@ -106,6 +106,7 @@ Esboço inicial, refinado pelo Bernardo na semana 1. Nomes em snake_case.
 | `setores` | `id`, `nome`, `ativo`, `eh_rh` (boolean, padrão `false`, no máximo um `true`: marca o setor RH sem depender do nome), `eh_diretoria` (boolean, padrão `false`, no máximo um `true`: o setor Diretoria, só de diretores e do presidente, sem diretor e fora do ranking; criado pela migração `setor_diretoria`, 29/11) | Todos | Todos (RH edita) |
 | `registros` | `id`, `membro_id`, `inicio`, `fim` (null = cronômetro ativo), `local` (`sede`/`online`), `descricao`, `origem` (`manual`/`cronometro`), `cancelado`, `precisa_revisao`, `criado_em`, `atualizado_em` | Só os próprios | Todos (quem dirige setores sem ver tudo, só os dos setores que dirige) |
 | `metas` | `id`, `horas_total`, `horas_sede` (pode ser 0), `vigente_desde` (segunda-feira escolhida pelo diretor, sempre futura), `alterado_por`, `cancelada` (boolean, padrão `false`; só pela `cancelar_meta`) | Todas | Todas (só `diretor_rh` cria e cancela) |
+| `ferias` | `id`, `data_inicio`, `data_fim`, `cancelada` (boolean, padrão `false`), `criado_por`, `criado_em`; dois períodos que valem não se sobrepõem | Todas | Todas (só quem dirige o RH cadastra, muda o fim e cancela, pelas funções) |
 | `requerimentos` | `id`, `membro_id`, `tipo` (`so_remoto`/`ausencia_total`), `data_inicio`, `data_fim`, `motivo`, `situacao` (`pendente`/`aprovado`/`reprovado`), `anexo_caminho`, `anexo_nome`, `motivo_resposta`, `criado_em`, `respondido_por`, `respondido_em` | Os próprios (e cria) | `rh`, `diretor_rh` e `presidente` veem todos; só `diretor_rh` responde. O `diretor_setor` não vê |
 | `presenca_sede` | `id`, `membro_id`, `entrada`, `saida` (null = está na sede agora) | Quem está na sede agora (só o nome); marca e desmarca só a própria | Todas |
 | `aberturas_sede` | `id`, `aberta_por`, `aberta_em`, `fechada_por` (null = fechou sozinha), `fechada_em` (null = aberta) | Lida só pelas funções (`situacao_da_sede`, `abrir_sede`, `fechar_sede`); uma aberta por vez; desde 30/11 | Todas |
@@ -155,6 +156,8 @@ Funções auxiliares que já existem no `horas-dev` (conferido em 10/11/2026; at
 | `elegivel_na_semana(...)` | Se o membro conta na meta daquela semana |
 
 Também existe a visão `lista_de_metas`, com a meta que vale de cada semana: a versão mais nova, sem as canceladas (`meta_da_semana` lê dela). `cancelar_meta(p_vigente_desde)`: só o `diretor_rh`, só semana que ainda não começou; cancela todas as versões da semana, não apaga nada e grava na `auditoria` (B15, 25/11/2026). A tabela `dispensas` foi removida na B7 (12/11/2026).
+
+**Férias** (seção 1 do `regras-de-negocio.md`; migração `ferias`, 24/12, só no `horas-dev`): `meta_da_semana` devolve 5h no total e 0h na sede em toda semana que um período de `ferias` toca (`semana_de_ferias(p_semana)`); progresso, painel do RH, lembrete de meta e ranking leem dela. Só o diretor do RH: `cadastrar_ferias(p_inicio, p_fim)`, `mudar_fim_das_ferias(p_id, p_fim)` e `cancelar_ferias(p_id)` (as duas últimas gravam na `auditoria`). Igual às metas, a semana atual e as passadas não mudam: férias começam da semana seguinte em diante, e as que já começaram só trocam o fim. Na tela, é o cartão Férias em Metas (`CartaoFerias`), escondido na produção pela chave `temFerias` (`recursos.ts`).
 
 Funções do RH criadas na B7, chamadas pelo site com `supabase.rpc(...)`. Só `rh` e `diretor_rh` (motivo obrigatório; cada chamada grava na `auditoria`): `criar_registro_de_membro`, `editar_registro_de_membro` e `cancelar_registro_de_membro`. A `revisar_cronometro(id, aprovar, motivo?)` vale para `rh`, `diretor_rh` e `presidente` (a liberação do `presidente` é uma correção pedida na revisão de 12/11/2026).
 
@@ -411,6 +414,10 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `rh.ts` | `listarMetas()` | `Metas[]` | Johannes | Semana 2 |
 | `rh.ts` | `alterarMetas(horasTotal: number, horasSede: number, vigenteDesde: string)` | `void` | Johannes | Semana 2 |
 | `rh.ts` | `cancelarMeta(vigenteDesde: string)` | `void` | Johannes | Depois da B15 (decidido em 25/11/2026) |
+| `ferias.ts` | `listarFerias()` | `Ferias[]` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
+| `ferias.ts` | `cadastrarFerias(inicio: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
+| `ferias.ts` | `mudarFimDasFerias(id: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
+| `ferias.ts` | `cancelarFerias(id: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
 | `rh.ts` | `percentualDaSemana(semana: string, setor?: string)` | `number` (0 a 100) | Johannes | Real desde 27/11 (J10) |
 | `rh.ts` | `resumoDaSemana(semana: string, setor?: string)` | `ResumoMembroSemana[]` | Johannes | Real desde 27/11 (J10) |
 | `rh.ts` | `abaixoDaMeta(semana: string, setor?: string)` | `ResumoMembroSemana[]` | Johannes | Real desde 27/11 (J10) |

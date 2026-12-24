@@ -243,6 +243,41 @@ export type Database = {
           },
         ]
       }
+      ferias: {
+        Row: {
+          cancelada: boolean
+          criado_em: string
+          criado_por: string | null
+          data_fim: string
+          data_inicio: string
+          id: string
+        }
+        Insert: {
+          cancelada?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          data_fim: string
+          data_inicio: string
+          id?: string
+        }
+        Update: {
+          cancelada?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          data_fim?: string
+          data_inicio?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ferias_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       membros: {
         Row: {
           ativo: boolean
@@ -570,6 +605,8 @@ export type Database = {
         Args: { p_membro_id: string; p_setor: string }
         Returns: undefined
       }
+      cadastrar_ferias: { Args: { p_fim: string; p_inicio: string }; Returns: string }
+      cancelar_ferias: { Args: { p_id: string }; Returns: undefined }
       cancelar_meta: { Args: { p_vigente_desde: string }; Returns: undefined }
       cancelar_registro_de_membro: {
         Args: { p_id: string; p_motivo: string }
@@ -774,6 +811,7 @@ export type Database = {
           setor: string
         }[]
       }
+      mudar_fim_das_ferias: { Args: { p_fim: string; p_id: string }; Returns: undefined }
       minhas_notificacoes: {
         Args: never
         Returns: {
@@ -940,6 +978,7 @@ export type Database = {
         }
       }
       segunda_da_semana: { Args: { p_dia: string }; Returns: string }
+      semana_de_ferias: { Args: { p_semana: string }; Returns: boolean }
       semanas_seguidas_abaixo: {
         Args: { p_semana: string }
         Returns: {

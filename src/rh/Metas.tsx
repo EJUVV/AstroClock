@@ -3,6 +3,7 @@ import { BuildingIcon, CalendarClockIcon, LockIcon, SigmaIcon } from 'lucide-rea
 import { toast } from 'sonner'
 import { alterarMetas, cancelarMeta, listarMetas, metasAtuais } from '@/compartilhado/api/rh'
 import { formatarHoras, rotuloSemana, semanaAtual, somarDias } from '@/compartilhado/datas'
+import { temFerias } from '@/compartilhado/recursos'
 import { ConfirmDialog } from '@/compartilhado/ui/ConfirmDialog'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { EstadoVazio } from '@/compartilhado/ui/EstadoVazio'
@@ -14,6 +15,7 @@ import { Input } from '@/compartilhado/ui/shadcn/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/compartilhado/ui/shadcn/select'
 import { Skeleton } from '@/compartilhado/ui/shadcn/skeleton'
 import { StatusPill } from '@/compartilhado/ui/StatusPill'
+import { CartaoFerias } from '@/rh/CartaoFerias'
 
 function Metas() {
   const { perfil } = useSessao()
@@ -91,7 +93,7 @@ function Metas() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Histórico e programadas</CardTitle>
-            <CardDescription>Cada semana usa a meta vigente nela. Nada é aplicado para trás.</CardDescription>
+            <CardDescription>Cada semana usa a meta vigente nela. Nada é aplicado para trás.{temFerias && ' Nas férias, vale a meta de férias.'}</CardDescription>
           </CardHeader>
           <CardContent>
             <Carregavel carga={historico} esqueleto={<Skeleton className="h-40 rounded-2xl" />}>
@@ -139,50 +141,53 @@ function Metas() {
         </Card>
       </div>
 
-      <Card className="h-fit">
-        <CardHeader>
-          <CardTitle className="text-lg">Programar nova meta</CardTitle>
-          <CardDescription>Vale para todos os membros, a partir da semana escolhida, até a próxima alteração.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="gap-4">
-            <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-4">
+        <Card className="h-fit">
+          <CardHeader>
+            <CardTitle className="text-lg">Programar nova meta</CardTitle>
+            <CardDescription>Vale para todos os membros, a partir da semana escolhida, até a próxima alteração.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup className="gap-4">
+              <div className="grid grid-cols-2 gap-3">
+                <Field>
+                  <FieldLabel htmlFor="meta-total">Total (horas)</FieldLabel>
+                  <Input id="meta-total" type="number" min={1} step={0.5} value={total} onChange={(e) => setTotal(e.target.value)} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="meta-sede">Na sede (horas)</FieldLabel>
+                  <Input id="meta-sede" type="number" min={0} step={0.5} value={sede} onChange={(e) => setSede(e.target.value)} />
+                </Field>
+              </div>
+              {!temFerias && <FieldDescription>Use 0 na sede para as férias (ex.: 5h no total e 0h na sede).</FieldDescription>}
               <Field>
-                <FieldLabel htmlFor="meta-total">Total (horas)</FieldLabel>
-                <Input id="meta-total" type="number" min={1} step={0.5} value={total} onChange={(e) => setTotal(e.target.value)} />
+                <FieldLabel>Começa na semana de</FieldLabel>
+                <Select value={inicio} onValueChange={setInicio}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {proximas.map((s, i) => (
+                        <SelectItem key={s} value={s}>
+                          {rotuloSemana(s)}
+                          {i === 0 ? ' (semana que vem)' : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <FieldDescription>Só semanas futuras: a atual e as passadas mantêm a meta delas.</FieldDescription>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="meta-sede">Na sede (horas)</FieldLabel>
-                <Input id="meta-sede" type="number" min={0} step={0.5} value={sede} onChange={(e) => setSede(e.target.value)} />
-              </Field>
-            </div>
-            <FieldDescription>Use 0 na sede para as férias (ex.: 5h no total e 0h na sede).</FieldDescription>
-            <Field>
-              <FieldLabel>Começa na semana de</FieldLabel>
-              <Select value={inicio} onValueChange={setInicio}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {proximas.map((s, i) => (
-                      <SelectItem key={s} value={s}>
-                        {rotuloSemana(s)}
-                        {i === 0 ? ' (semana que vem)' : ''}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <FieldDescription>Só semanas futuras: a atual e as passadas mantêm a meta delas.</FieldDescription>
-            </Field>
-            {erro && <FieldError>{erro}</FieldError>}
-            <Button size="lg" onClick={() => void programar()} disabled={enviando}>
-              {enviando ? 'Programando...' : 'Programar meta'}
-            </Button>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+              {erro && <FieldError>{erro}</FieldError>}
+              <Button size="lg" onClick={() => void programar()} disabled={enviando}>
+                {enviando ? 'Programando...' : 'Programar meta'}
+              </Button>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+        {temFerias && <CartaoFerias onMudou={() => setVersao((v) => v + 1)} />}
+      </div>
 
       <ConfirmDialog
         aberto={cancelando !== null}

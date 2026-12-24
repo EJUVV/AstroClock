@@ -1,10 +1,20 @@
 # Andamento da Fase 0
 
-Retrato de onde a Fase 0 parou (atualizado em 29/11/2026). Ao retomar com uma IA, peça para ela ler este arquivo e o [`fase-0.md`](fase-0.md). Quando a Fase 0 terminar, este arquivo pode ser apagado (antes, passe a seção "Ambientes" para o `arquitetura.md` ou o `README.md`).
+Retrato de onde a Fase 0 parou (atualizado em 24/12/2026). Ao retomar com uma IA, peça para ela ler este arquivo e o [`fase-0.md`](fase-0.md). Quando a Fase 0 terminar, este arquivo pode ser apagado (antes, passe a seção "Ambientes" para o `arquitetura.md` ou o `README.md`).
 
 ## Próxima sessão: comece por aqui
 
 Onde paramos (27/11/2026, semana 4): **o cálculo semanal (B9), o cronômetro que para sozinho (B10), as correções da B7 (B7.1), a G10, a J5, a G13, a G12, o ranking com pódio (agora sem posições repetidas), as diretorias acumuladas, a G11 (painel do membro com o cálculo real e horas por dia reais) e a J10 (painel do RH com o cálculo real) estão na `main` e no `horas-dev`.** O Victor quer começar a primeira versão com os membros em **30/11** (se não der, adia). O site de teste `https://astro-clock-xi.vercel.app` usa login real e o `horas-dev` (sem a demonstração) desde 26/11. Falta: B14 (Bernardo e Victor, até 29/11) e cadastrar os membros. Sede e requerimentos já são reais no login real (requerimento sem e-mail ainda), a tela de mudar setor (J4) e levar tudo para o `horas-prod` (B14). O acompanhamento das tarefas está no Notion (Quadro de Sprints, projeto AstroClock). As regras estão fechadas no [`regras-de-negocio.md`](regras-de-negocio.md).
+
+### Feito de 04/12 a 24/12/2026
+
+- **G15, botões da sede maiores no celular** (Guilherme, PR #31): na `main` e em produção desde 19/12.
+- **B15 e B16:** os arquivos que só estavam no computador do Bernardo entraram no GitHub (PRs #32 e #33, 24/12). Os bancos já tinham tudo.
+- **B17, horas de cada membro ao abrir um setor no ranking** (banco do Bernardo, PR #34; tela, PRs #35 e #36): em produção desde 24/12; migração `20261217120000_horas_dos_membros_do_setor` nos dois bancos. **Falta:** testar com login real.
+- **J12, campo Fim saindo da tela no celular** (PR #37): em produção desde 24/12. **Falta:** conferir num iPhone.
+- **G16, selos de horas** (Guilherme, PR #30, com ajustes da revisão): migração `20261224120000_selos_de_horas` só no `horas-dev`; `teste-selos.sql` passou em 24/12. **Falta:** entrar na `main` e o Victor confirmar os nomes dos selos. Os membros ainda não têm página de perfil dos outros (seção 12).
+- **J13, férias** (branch `feat/ferias`): migração `20261224150000_ferias` só no `horas-dev`; `teste-ferias.sql` passou em 24/12; tela conferida na demonstração em 360 px. **Falta:** testar com login real (ninguém dirige o RH no `horas-dev`) e decidir a ida para a produção.
+- **Produção sem meta de férias:** em 24/12, a única meta do `horas-prod` é 10h e 5h (desde 30/11). Enquanto as férias não vão para a produção, o diretor do RH precisa programar 5h e 0h na tela de Metas.
 
 ### Feito em 01/12/2026
 

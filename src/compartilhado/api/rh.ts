@@ -285,7 +285,10 @@ export async function metasAtuais(): Promise<Metas> {
     .maybeSingle()
   if (error) throw erroDoBanco(error)
   if (!data) throw new Error('Nenhuma meta cadastrada')
-  return paraMetas(data)
+  // As horas vêm da meta_da_semana, a mesma do cálculo: nas férias, ela troca a meta vigente pela de férias.
+  const semana = await supabase.rpc('meta_da_semana', { p_semana: semanaAtual() })
+  if (semana.error) throw erroDoBanco(semana.error)
+  return paraMetas({ ...data, ...semana.data[0] })
 }
 
 // Todas as metas, inclusive as programadas para semanas futuras, da mais recente para a mais antiga.
