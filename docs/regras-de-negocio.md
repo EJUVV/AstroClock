@@ -20,7 +20,7 @@ Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com
 - A meta é igual para todos os setores.
 - **Feriados não mudam a meta**: a semana com feriado continua com 10h no total e 5h na sede.
 
-### Férias [FASE 2]
+### Férias
 
 - **Só o diretor do RH** cadastra no sistema as datas de início e fim de cada período de férias.
 - Durante as férias, a meta é de **5h no total**, e **não há exigência de horas na sede** (as horas contam como remotas).
@@ -29,7 +29,7 @@ Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com
 
 ### Férias durante o piloto
 
-Decidido pelo líder do projeto em 28/10/2026 e confirmado em 01/11/2026, enquanto a regra de férias não existe no sistema:
+Decidido pelo líder do projeto em 28/10/2026 e confirmado em 01/11/2026, enquanto a regra de férias não existia no sistema (ela existe desde 24/12/2026: agora as férias são cadastradas pelas datas, como acima):
 
 - O **diretor do RH especifica, semana a semana, qual é a meta**: **5h no total e 0h na sede** a partir da semana em que as férias começam e, depois, 10h e 5h a partir da semana da volta. As duas mudanças podem ser programadas de uma vez, com antecedência.
 - Como toda alteração de meta, vale **para todos**.
@@ -199,7 +199,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 - **Todos veem** (membros, diretores, RH e presidência), num gráfico de barras e numa lista. Decidido pelo líder do projeto em 24/11/2026.
 - **Ao abrir um setor**, aparecem as horas que cada membro dele somou no mês (total e na sede), para valorizar a contribuição de cada um em setores grandes, onde a média quase não muda. Entram todos os que entram no ranking do setor, **inclusive os dispensados**. Mostra **só o nome e as horas**: não mostra quanto cada um pesou na média nem quem foi dispensado. **Qualquer pessoa logada pode abrir qualquer setor.** Respondido pelo líder do projeto em 17/12/2026 (pedido de 04/12/2026).
 
-### Selos [FASE 2]
+### Selos
 
 - O membro ganha selos ao atingir **50, 100, 200 e 400 horas**: **Cadete** (50 h), **Astronauta** (100 h), **Comandante** (200 h) e **Lenda Estelar** (400 h). Nomes confirmados pelo líder do projeto em 24/12/2026.
 - As horas contam **desde a entrada na EJUVV** (não zeram na virada do ano). Os selos são de **horas totais** (sede + online).
@@ -241,7 +241,7 @@ Escopo decidido pelo líder do projeto em 27/10/2026. Prioridades e cronograma e
 - Presença na sede em tempo real.
 - PWA básico instalável, sem publicar em lojas de aplicativos.
 
-**Fase 2 (depois do piloto):** férias com meta própria, histórico e métricas por ano, selos de horas, relatórios CSV mensais e anuais (primeiro item; está no projeto, mas não é prioridade), outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline, arquivamento de gestões. As notificações saíram da Fase 2 em 30/11/2026 (seção 16).
+**Fase 2 (depois do piloto):** histórico e métricas por ano, relatórios CSV mensais e anuais (primeiro item; está no projeto, mas não é prioridade), outros gráficos, comparativo e abas por setor, seletor de trimestre e ano, PDF, PWA offline, arquivamento de gestões. As notificações saíram da Fase 2 em 30/11/2026 (seção 16); as férias e os selos, em 24/12/2026.
 
 **Backlog (sugestões da reunião de 30/10/2026, sem decisão de entrar):** relatório semanal automático com nota; cadastro de períodos de férias, feriado e sede fechada.
 

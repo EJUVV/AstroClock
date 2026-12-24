@@ -12,9 +12,10 @@ Onde paramos (27/11/2026, semana 4): **o cálculo semanal (B9), o cronômetro qu
 - **B15 e B16:** os arquivos que só estavam no computador do Bernardo entraram no GitHub (PRs #32 e #33, 24/12). Os bancos já tinham tudo.
 - **B17, horas de cada membro ao abrir um setor no ranking** (banco do Bernardo, PR #34; tela, PRs #35 e #36): em produção desde 24/12; migração `20261217120000_horas_dos_membros_do_setor` nos dois bancos. **Falta:** testar com login real.
 - **J12, campo Fim saindo da tela no celular** (PR #37): em produção desde 24/12. **Falta:** conferir num iPhone.
-- **G16, selos de horas** (Guilherme, PR #30, com ajustes da revisão): migração `20261224120000_selos_de_horas` só no `horas-dev`; `teste-selos.sql` passou em 24/12. Na `main` desde 24/12, escondida no site oficial (`temSelos`). Nomes confirmados pelo Victor em 24/12. **Falta:** testar com login real. Os membros ainda não têm página de perfil dos outros (seção 12).
-- **J13, férias** (na `main` pelo PR #38 em 24/12, escondida no site oficial por `temFerias`; trava das semanas confirmada pelo Victor): migração `20261224150000_ferias` só no `horas-dev`; `teste-ferias.sql` passou em 24/12; tela conferida na demonstração em 360 px. **Falta:** testar com login real (ninguém dirige o RH no `horas-dev`) e decidir a ida para a produção.
-- **Produção sem meta de férias:** em 24/12, a única meta do `horas-prod` é 10h e 5h (desde 30/11). Enquanto as férias não vão para a produção, o diretor do RH precisa programar 5h e 0h na tela de Metas.
+- **G16, selos de horas** (Guilherme, PR #30, com ajustes da revisão): migração `20261224120000_selos_de_horas` nos dois bancos; `teste-selos.sql` passou em 24/12. Na `main` e em produção desde 24/12. Nomes confirmados pelo Victor em 24/12. **Falta:** os membros ainda não têm página de perfil dos outros (seção 12).
+- **J13, férias** (na `main` pelo PR #38 e em produção desde 24/12; trava das semanas confirmada pelo Victor): migração `20261224150000_ferias` nos dois bancos; `teste-ferias.sql` passou em 24/12; tela conferida na demonstração em 360 px. Cadastrar, mudar o fim e cancelar testados pelo Victor com login real no `horas-dev` em 24/12. **Falta:** ver as férias em andamento na tela (a partir de 28/12).
+- **Ida para a produção (24/12):** backup manual (verde) antes; as duas migrações aplicadas no `horas-prod` numa transação só e registradas no histórico; funções iguais às do `horas-dev` e às dos arquivos.
+- **Férias ainda não cadastradas no `horas-prod`:** em 24/12, a única meta é 10h e 5h (desde 30/11). O diretor do RH precisa cadastrar as férias no cartão Férias, em Metas.
 
 ### Feito em 01/12/2026
 
