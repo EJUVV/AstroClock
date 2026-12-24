@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { fecharSede, quemEstaNaSede, situacaoDaSede } from '@/compartilhado/api/presenca'
 import { horaDe } from '@/compartilhado/datas'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
+import { MarcaSelo } from '@/compartilhado/ui/SeloMembro'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/compartilhado/ui/shadcn/card'
 import { Skeleton } from '@/compartilhado/ui/shadcn/skeleton'
@@ -132,6 +133,7 @@ function SedeMembro() {
                       <AvatarMembro nome={p.nome} membroId={p.membroId} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{p.nome}</p>
+                        <MarcaSelo membroId={p.membroId} className="mb-0.5" />
                         <EtiquetaSetor setor={p.setor} className="max-w-full text-xs text-muted-foreground" />
                       </div>
                       <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
