@@ -9,3 +9,8 @@ export const temRequerimentos = true // requerimentos: real desde 27/11/2026 (B8
 // notificações: no login real, só onde VITE_NOTIFICACOES=true (site de teste, no horas-dev). Virar
 // `true` depois de aplicar a notificacoes_base no horas-prod e pôr a chave pública na produção.
 export const temNotificacoes = loginFalso || import.meta.env.VITE_NOTIFICACOES === 'true'
+// horas de cada membro ao abrir um setor no ranking: a função horas_dos_membros_do_setor só está no
+// horas-dev (24/12/2026). No login real, aparece só no site ligado a ele. Virar `true` depois de
+// aplicar a migração 20261217120000_horas_dos_membros_do_setor no horas-prod.
+export const temHorasPorSetor =
+  loginFalso || String(import.meta.env.VITE_SUPABASE_URL ?? '').includes('cwvnzzqpqohvqjzigalu')
