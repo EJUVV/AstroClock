@@ -24,7 +24,7 @@ export function RankingSetores({
   meuSetor?: string
   mes?: string
 }) {
-  const mes = temHorasPorSetor ? mesPedido : undefined // ainda não está no horas-prod (recursos.ts)
+  const mes = temHorasPorSetor ? mesPedido : undefined
   const [aberto, setAberto] = useState<string | null>(null)
   if (linhas.length === 0) {
     return <p className="py-6 text-center text-sm text-muted-foreground">Ainda não há horas registradas neste mês.</p>
