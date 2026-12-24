@@ -396,6 +396,7 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `ranking.ts` | `podioDoMes(mes: string)` | `PodioDoMes` | Guilherme | Ranking com pódio (24/11) |
 | `ranking.ts` | `rankingDosSetores(mes: string)` | `LinhaRankingSetor[]` | Guilherme, Johannes | Ranking com pódio (24/11) |
 | `ranking.ts` | `horasDosMembrosDoSetor(mes: string, setor: string)` | `MembroDoSetor[]` | Guilherme, Johannes | Real desde 24/12 (`horas_dos_membros_do_setor`) |
+| `selos.ts` | `selosDosMembros()` | `Record<string, SeloDoMembro>` | Guilherme | Real no `horas-dev` desde 24/12 (`selos_dos_membros`); escondida na produção pela chave `temSelos` (`recursos.ts`). `horasTotal` vem `null` para quem não pode ver os registros da pessoa |
 | `membros.ts` | `listarMembros()` | `Membro[]` | Johannes | Semana 2 |
 | `membros.ts` | `cadastrarMembro(dados: NovoMembro)` | `Membro` | Johannes | Semana 2. Desde 29/11, `NovoMembro.perfil` (opcional, padrão `membro`) vai no próprio cadastro: o setor Diretoria só aceita diretores e o presidente |
 | `membros.ts` | `desativarMembro(id: string)` | `void` | Johannes | Semana 2 |
