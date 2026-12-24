@@ -4,7 +4,7 @@ Fonte única das regras do sistema. Código, banco e telas seguem este documento
 
 Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com **[FASE 2]** são regras decididas, mas que só serão implementadas depois do piloto (ver seção 14).
 
-Última revisão: 30/11/2026 (líder do projeto: notificações, seção 16, e quem é "todo o RH", seção 7). Antes, 29/11/2026 (líder do projeto: setor Diretoria, seção 6; limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
+Última revisão: 24/12/2026 (líder do projeto: nomes dos selos, seção 12, e semanas que as férias podem mudar, seção 1). Antes, 30/11/2026 (líder do projeto: notificações, seção 16, e quem é "todo o RH", seção 7). Antes, 29/11/2026 (líder do projeto: setor Diretoria, seção 6; limite de datas do requerimento e nome do anexo apagado, seção 7). Antes, 12/11/2026 (líder do projeto, na revisão da B7: quem revisa cronômetro, quem lê a auditoria, fim do cronômetro e do registro manual). Antes, 09/11/2026 (respostas do líder do projeto sobre férias, ranking, selos, presença e retenção) e 07/11/2026, com as regras da conversa com a diretora de RH (perfis de diretor e presidente, requerimento e anexo). As respostas anteriores dela são de 27/10/2026.
 
 ## 1. Meta semanal
 
@@ -25,6 +25,7 @@ Itens marcados com **[PENDENTE]** ainda não foram decididos. Itens marcados com
 - **Só o diretor do RH** cadastra no sistema as datas de início e fim de cada período de férias.
 - Durante as férias, a meta é de **5h no total**, e **não há exigência de horas na sede** (as horas contam como remotas).
 - **Semana parcialmente em férias** (ex.: as férias começam numa quarta): vale a **meta de férias** na semana inteira. Respondido pelo líder do projeto em 09/11/2026.
+- **A semana atual e as passadas não mudam** (igual às metas): as férias só podem começar da semana seguinte em diante. Férias que ainda não começaram podem ser canceladas; as que já começaram só trocam a data do fim, a partir da semana atual. Decidido pelo líder do projeto em 24/12/2026.
 
 ### Férias durante o piloto
 
@@ -200,7 +201,7 @@ Substitui a antiga "dispensa de semana inteira registrada pelo RH".
 
 ### Selos [FASE 2]
 
-- O membro ganha selos ao atingir **50, 100, 200 e 400 horas**.
+- O membro ganha selos ao atingir **50, 100, 200 e 400 horas**: **Cadete** (50 h), **Astronauta** (100 h), **Comandante** (200 h) e **Lenda Estelar** (400 h). Nomes confirmados pelo líder do projeto em 24/12/2026.
 - As horas contam **desde a entrada na EJUVV** (não zeram na virada do ano). Os selos são de **horas totais** (sede + online).
 - Os selos aparecem junto da foto de perfil e são **visíveis para todos**.
 - A foto é a da conta Google, e **a pessoa pode trocá-la no sistema**.
