@@ -48,6 +48,13 @@ export interface Metas {
   vigenteDesde: string
 }
 
+// Período de férias da EJ (vale para todos). Datas em 'AAAA-MM-DD'; toda semana tocada fica com a meta de férias.
+export interface Ferias {
+  id: string
+  inicio: string
+  fim: string
+}
+
 export interface NovoMembro {
   nome: string
   email: string

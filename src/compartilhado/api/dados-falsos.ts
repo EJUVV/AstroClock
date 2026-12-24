@@ -5,6 +5,7 @@ import type {
   LinhaRanking,
   Local,
   Membro,
+  Ferias,
   Metas,
   NovoRegistro,
   Perfil,
@@ -220,6 +221,7 @@ export const registros: Registro[] = [
 export const criadoEm = new Map<string, number>(registros.map((r) => [r.id, Date.parse(r.inicio)]))
 
 export const metas: Metas[] =[{ horasTotal: 10, horasSede: 5, vigenteDesde: '2026-02-02' }]
+export const ferias: Ferias[] = []
 
 function requerimentoFalso(
   id: string,
@@ -483,11 +485,17 @@ export function aplicarEdicao(registro: Registro, dados: NovoRegistro): void {
 
 // ---------- Cálculos (seguem docs/regras-de-negocio.md, seção 8) ----------
 
-// Meta vigente na semana: a mais recente com vigenteDesde <= semana.
+// Algum período de férias toca a semana (mesmo em parte).
+function semanaDeFerias(semana: string): boolean {
+  return ferias.some((f) => segundaDaSemana(f.inicio) <= semana && semana <= segundaDaSemana(f.fim))
+}
+
+// Meta vigente na semana (5h no total e 0h na sede nas férias): a mais recente com vigenteDesde <= semana.
 export function metaDaSemana(semana: string): Metas {
   const vigentes = metas.filter((m) => m.vigenteDesde <= semana)
   const lista = vigentes.length > 0 ? vigentes : metas
-  return lista.reduce((a, b) => (b.vigenteDesde > a.vigenteDesde ? b : a))
+  const vigente = lista.reduce((a, b) => (b.vigenteDesde > a.vigenteDesde ? b : a))
+  return semanaDeFerias(semana) ? { ...vigente, horasTotal: 5, horasSede: 0 } : vigente
 }
 
 function arredondar(horas: number): number {

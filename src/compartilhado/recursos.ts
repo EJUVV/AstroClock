@@ -14,4 +14,7 @@ const noHorasDev = String(import.meta.env.VITE_SUPABASE_URL ?? '').includes('cwv
 // selos de horas: a migração 20261224120000_selos_de_horas só está no horas-dev. Virar `true` depois de
 // aplicá-la no horas-prod.
 export const temSelos = loginFalso || noHorasDev
+// férias: a migração 20261224150000_ferias só está no horas-dev (site de teste). Virar `true` depois de
+// aplicá-la no horas-prod.
+export const temFerias = loginFalso || noHorasDev
 export const temHorasPorSetor = true // horas de cada membro ao abrir um setor: real desde 24/12/2026 (horas-dev e horas-prod)
