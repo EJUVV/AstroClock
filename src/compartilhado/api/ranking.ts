@@ -1,7 +1,7 @@
 // Ranking do mês para o painel do membro: pódio da EJ e do setor, posição de quem está logado
 // e ranking dos setores. As funções do banco devolvem só nome, setor e horas dos outros
 // (migração ranking_e_podio). A versão de demonstração fica em ranking-falso.ts.
-import type { LinhaPodio, LinhaRankingSetor, PodioDoMes, PosicaoRanking } from '../tipos.ts'
+import type { LinhaPodio, LinhaRankingSetor, MembroDoSetor, PodioDoMes, PosicaoRanking } from '../tipos.ts'
 import { supabase } from '../supabase.ts'
 import { loginFalso } from './auth.ts'
 import { erroDoBanco } from './banco.ts'
@@ -55,5 +55,19 @@ export async function rankingDosSetores(mes: string): Promise<LinhaRankingSetor[
     membrosContados: Number(l.membros_contados),
     mediaTotal: Number(l.media_total),
     mediaSede: Number(l.media_sede),
+  }))
+}
+
+// Horas de cada membro de um setor no mês, na ordem do ranking (inclusive os dispensados, sem marca).
+// setor = o nome, como rankingDosSetores devolve. Qualquer pessoa logada abre qualquer setor.
+export async function horasDosMembrosDoSetor(mes: string, setor: string): Promise<MembroDoSetor[]> {
+  if (loginFalso) return falso.horasDosMembrosDoSetor(mes, setor)
+  const { data, error } = await supabase.rpc('horas_dos_membros_do_setor', { p_mes: mes, p_setor: setor })
+  if (error) throw erroDoBanco(error)
+  return data.map((l) => ({
+    membroId: l.membro_id,
+    nome: l.nome,
+    horasTotal: Number(l.horas_total),
+    horasSede: Number(l.horas_sede),
   }))
 }

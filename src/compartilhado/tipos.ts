@@ -156,6 +156,15 @@ export interface LinhaRankingSetor {
   mediaSede: number
 }
 
+// Horas de um membro no mês, ao abrir um setor no ranking dos setores (seção 12). Entram também os
+// dispensados, sem marca; só nome e horas.
+export interface MembroDoSetor {
+  membroId: string
+  nome: string
+  horasTotal: number
+  horasSede: number
+}
+
 // Médias por membro na semana (regras-de-negocio.md, seção 8). A diária divide pelos 5 dias úteis.
 export interface MediasDaSemana {
   mediaTotal: number

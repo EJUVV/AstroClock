@@ -1,7 +1,7 @@
 // FALSO: versão de demonstração, usada só com VITE_LOGIN_FALSO=true (ver ranking.ts)
 // Mesmas regras das funções do banco (migrações ranking_e_podio e ranking_sem_empate), calculadas
 // sobre os dados falsos.
-import type { LinhaPodio, LinhaRanking, LinhaRankingSetor, PodioDoMes, PosicaoRanking } from '../tipos.ts'
+import type { LinhaPodio, LinhaRanking, LinhaRankingSetor, MembroDoSetor, PodioDoMes, PosicaoRanking } from '../tipos.ts'
 import { atraso, calcularRanking, estaDispensada, membroLogado, semanasDoMes, ultimoFimDoMes } from './dados-falsos.ts'
 
 const PODIO_EJ = 5
@@ -109,4 +109,22 @@ export async function rankingDosSetores(mes: string): Promise<LinhaRankingSetor[
   // Sem repetir posição: média total, média na sede e, por fim, o nome do setor.
   linhas.sort((a, b) => b.mediaTotal - a.mediaTotal || b.mediaSede - a.mediaSede || a.setor.localeCompare(b.setor))
   return linhas.map((linha, i) => ({ posicao: i + 1, ...linha }))
+}
+
+// Como o banco: todos do setor no ranking do mês, inclusive os dispensados, sem jogá-los para o fim.
+export async function horasDosMembrosDoSetor(mes: string, setor: string): Promise<MembroDoSetor[]> {
+  await atraso()
+  const alvo = setor.trim().toLowerCase()
+  const fim = ultimoFimDoMes(mes)
+  const ate = (id: string) => fim.get(id) ?? Infinity
+  return linhasDoMes(mes)
+    .filter((l) => l.membro.setor.toLowerCase() === alvo)
+    .sort(
+      (a, b) =>
+        b.horasTotal - a.horasTotal ||
+        b.horasSede - a.horasSede ||
+        (ate(a.membro.id) === ate(b.membro.id) ? 0 : ate(a.membro.id) < ate(b.membro.id) ? -1 : 1) ||
+        a.membro.nome.localeCompare(b.membro.nome),
+    )
+    .map((l) => ({ membroId: l.membro.id, nome: l.membro.nome, horasTotal: l.horasTotal, horasSede: l.horasSede }))
 }

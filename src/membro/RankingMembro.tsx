@@ -78,10 +78,10 @@ function RankingMembro() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Ranking dos setores</CardTitle>
-                  <CardDescription>Média de horas por membro no mês. Quem foi dispensado não entra na conta.</CardDescription>
+                  <CardDescription>Média de horas por membro no mês. Quem foi dispensado não entra na conta. Toque num setor para ver as horas de cada membro.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <RankingSetores linhas={setores} meuSetor={eu.setor} />
+                  <RankingSetores key={mes} linhas={setores} meuSetor={eu.setor} mes={mes} />
                 </CardContent>
               </Card>
             </TabsContent>

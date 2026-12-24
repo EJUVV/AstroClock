@@ -172,10 +172,10 @@ function Ranking() {
             <CardContent className="flex flex-col gap-4">
               <div>
                 <p className="text-lg font-semibold">Ranking dos setores</p>
-                <p className="text-sm text-muted-foreground">Média de horas por membro no mês. Quem foi dispensado não entra na conta.</p>
+                <p className="text-sm text-muted-foreground">Média de horas por membro no mês. Quem foi dispensado não entra na conta. Abra um setor para ver as horas de cada membro.</p>
               </div>
               <Carregavel carga={setores} esqueleto={<Skeleton className="h-72 rounded-[24px]" />}>
-                {(linhas) => <RankingSetores linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} />}
+                {(linhas) => <RankingSetores key={mes} linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} mes={mes} />}
               </Carregavel>
             </CardContent>
           </Card>

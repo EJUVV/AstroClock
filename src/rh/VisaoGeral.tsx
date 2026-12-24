@@ -276,7 +276,7 @@ function VisaoGeral() {
             </CardHeader>
             <CardContent>
               <Carregavel carga={rankingSetores} esqueleto={esqueletoGrafico}>
-                {(linhas) => <RankingSetores linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} />}
+                {(linhas) => <RankingSetores linhas={linhas} meuSetor={doSetor ? setoresQueDirijo[0] : undefined} mes={mesDoRanking()} />}
               </Carregavel>
             </CardContent>
           </Card>
