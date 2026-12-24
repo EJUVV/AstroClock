@@ -12,7 +12,7 @@ Onde paramos (27/11/2026, semana 4): **o cálculo semanal (B9), o cronômetro qu
 - **B15 e B16:** os arquivos que só estavam no computador do Bernardo entraram no GitHub (PRs #32 e #33, 24/12). Os bancos já tinham tudo.
 - **B17, horas de cada membro ao abrir um setor no ranking** (banco do Bernardo, PR #34; tela, PRs #35 e #36): em produção desde 24/12; migração `20261217120000_horas_dos_membros_do_setor` nos dois bancos. **Falta:** testar com login real.
 - **J12, campo Fim saindo da tela no celular** (PR #37): em produção desde 24/12. **Falta:** conferir num iPhone.
-- **G16, selos de horas** (Guilherme, PR #30, com ajustes da revisão): migração `20261224120000_selos_de_horas` só no `horas-dev`; `teste-selos.sql` passou em 24/12. **Falta:** entrar na `main` e o Victor confirmar os nomes dos selos. Os membros ainda não têm página de perfil dos outros (seção 12).
+- **G16, selos de horas** (Guilherme, PR #30, com ajustes da revisão): migração `20261224120000_selos_de_horas` só no `horas-dev`; `teste-selos.sql` passou em 24/12. Na `main` desde 24/12, escondida no site oficial (`temSelos`). **Falta:** o Victor confirmar os nomes dos selos e testar com login real. Os membros ainda não têm página de perfil dos outros (seção 12).
 - **J13, férias** (branch `feat/ferias`): migração `20261224150000_ferias` só no `horas-dev`; `teste-ferias.sql` passou em 24/12; tela conferida na demonstração em 360 px. **Falta:** testar com login real (ninguém dirige o RH no `horas-dev`) e decidir a ida para a produção.
 - **Produção sem meta de férias:** em 24/12, a única meta do `horas-prod` é 10h e 5h (desde 30/11). Enquanto as férias não vão para a produção, o diretor do RH precisa programar 5h e 0h na tela de Metas.
 

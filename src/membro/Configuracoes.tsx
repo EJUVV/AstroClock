@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { CameraIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
+import { CartaoSelo } from '@/compartilhado/ui/SeloMembro'
 import { trocarMinhaFoto, voltarParaFotoDoGoogle } from '@/compartilhado/api/fotos'
 import { recarregarFotos, useFotoDoMembro } from '@/compartilhado/ui/fotos'
 import { definirFundoAnimado, useFundoAnimado, useMinhaFoto } from '@/compartilhado/ui/preferencias'
@@ -88,6 +89,7 @@ function Configuracoes() {
                 <EtiquetaSetor setor={eu.setor} className="max-w-full text-sm text-muted-foreground" />
               </div>
             </div>
+            <CartaoSelo membroId={eu.id} />
             <input ref={campo} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void escolher(e)} tabIndex={-1} />
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => campo.current?.click()} disabled={enviando}>
