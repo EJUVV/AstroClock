@@ -157,7 +157,7 @@ Funções auxiliares que já existem no `horas-dev` (conferido em 10/11/2026; at
 
 Também existe a visão `lista_de_metas`, com a meta que vale de cada semana: a versão mais nova, sem as canceladas (`meta_da_semana` lê dela). `cancelar_meta(p_vigente_desde)`: só o `diretor_rh`, só semana que ainda não começou; cancela todas as versões da semana, não apaga nada e grava na `auditoria` (B15, 25/11/2026). A tabela `dispensas` foi removida na B7 (12/11/2026).
 
-**Férias** (seção 1 do `regras-de-negocio.md`; migração `ferias`, 24/12, só no `horas-dev`): `meta_da_semana` devolve 5h no total e 0h na sede em toda semana que um período de `ferias` toca (`semana_de_ferias(p_semana)`); progresso, painel do RH, lembrete de meta e ranking leem dela. Só o diretor do RH: `cadastrar_ferias(p_inicio, p_fim)`, `mudar_fim_das_ferias(p_id, p_fim)` e `cancelar_ferias(p_id)` (as duas últimas gravam na `auditoria`). Igual às metas, a semana atual e as passadas não mudam: férias começam da semana seguinte em diante, e as que já começaram só trocam o fim. Na tela, é o cartão Férias em Metas (`CartaoFerias`), escondido na produção pela chave `temFerias` (`recursos.ts`).
+**Férias** (seção 1 do `regras-de-negocio.md`; migração `ferias`, 24/12): `meta_da_semana` devolve 5h no total e 0h na sede em toda semana que um período de `ferias` toca (`semana_de_ferias(p_semana)`); progresso, painel do RH, lembrete de meta e ranking leem dela. Só o diretor do RH: `cadastrar_ferias(p_inicio, p_fim)`, `mudar_fim_das_ferias(p_id, p_fim)` e `cancelar_ferias(p_id)` (as duas últimas gravam na `auditoria`). Igual às metas, a semana atual e as passadas não mudam: férias começam da semana seguinte em diante, e as que já começaram só trocam o fim. Na tela, é o cartão Férias em Metas (`CartaoFerias`).
 
 Funções do RH criadas na B7, chamadas pelo site com `supabase.rpc(...)`. Só `rh` e `diretor_rh` (motivo obrigatório; cada chamada grava na `auditoria`): `criar_registro_de_membro`, `editar_registro_de_membro` e `cancelar_registro_de_membro`. A `revisar_cronometro(id, aprovar, motivo?)` vale para `rh`, `diretor_rh` e `presidente` (a liberação do `presidente` é uma correção pedida na revisão de 12/11/2026).
 
@@ -399,7 +399,7 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `ranking.ts` | `podioDoMes(mes: string)` | `PodioDoMes` | Guilherme | Ranking com pódio (24/11) |
 | `ranking.ts` | `rankingDosSetores(mes: string)` | `LinhaRankingSetor[]` | Guilherme, Johannes | Ranking com pódio (24/11) |
 | `ranking.ts` | `horasDosMembrosDoSetor(mes: string, setor: string)` | `MembroDoSetor[]` | Guilherme, Johannes | Real desde 24/12 (`horas_dos_membros_do_setor`) |
-| `selos.ts` | `selosDosMembros()` | `Record<string, SeloDoMembro>` | Guilherme | Real no `horas-dev` desde 24/12 (`selos_dos_membros`); escondida na produção pela chave `temSelos` (`recursos.ts`). `horasTotal` vem `null` para quem não pode ver os registros da pessoa |
+| `selos.ts` | `selosDosMembros()` | `Record<string, SeloDoMembro>` | Guilherme | Real desde 24/12 (`selos_dos_membros`). `horasTotal` vem `null` para quem não pode ver os registros da pessoa |
 | `membros.ts` | `listarMembros()` | `Membro[]` | Johannes | Semana 2 |
 | `membros.ts` | `cadastrarMembro(dados: NovoMembro)` | `Membro` | Johannes | Semana 2. Desde 29/11, `NovoMembro.perfil` (opcional, padrão `membro`) vai no próprio cadastro: o setor Diretoria só aceita diretores e o presidente |
 | `membros.ts` | `desativarMembro(id: string)` | `void` | Johannes | Semana 2 |
@@ -415,10 +415,10 @@ Funções (todas `async`; em erro, lançam `Error` com mensagem em português pr
 | `rh.ts` | `listarMetas()` | `Metas[]` | Johannes | Semana 2 |
 | `rh.ts` | `alterarMetas(horasTotal: number, horasSede: number, vigenteDesde: string)` | `void` | Johannes | Semana 2 |
 | `rh.ts` | `cancelarMeta(vigenteDesde: string)` | `void` | Johannes | Depois da B15 (decidido em 25/11/2026) |
-| `ferias.ts` | `listarFerias()` | `Ferias[]` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
-| `ferias.ts` | `cadastrarFerias(inicio: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
-| `ferias.ts` | `mudarFimDasFerias(id: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
-| `ferias.ts` | `cancelarFerias(id: string)` | `void` | Johannes | Novo em 24/12 (J13), só no `horas-dev` |
+| `ferias.ts` | `listarFerias()` | `Ferias[]` | Johannes | Novo em 24/12 (J13) |
+| `ferias.ts` | `cadastrarFerias(inicio: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13) |
+| `ferias.ts` | `mudarFimDasFerias(id: string, fim: string)` | `void` | Johannes | Novo em 24/12 (J13) |
+| `ferias.ts` | `cancelarFerias(id: string)` | `void` | Johannes | Novo em 24/12 (J13) |
 | `rh.ts` | `percentualDaSemana(semana: string, setor?: string)` | `number` (0 a 100) | Johannes | Real desde 27/11 (J10) |
 | `rh.ts` | `resumoDaSemana(semana: string, setor?: string)` | `ResumoMembroSemana[]` | Johannes | Real desde 27/11 (J10) |
 | `rh.ts` | `abaixoDaMeta(semana: string, setor?: string)` | `ResumoMembroSemana[]` | Johannes | Real desde 27/11 (J10) |
