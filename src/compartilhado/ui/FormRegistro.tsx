@@ -21,6 +21,9 @@ function minutosEntre(das: string, ate: string): number {
   return diferenca > 0 ? diferenca : diferenca + 24 * 60
 }
 
+// No iPhone, o estilo nativo do campo de hora ignora a largura da coluna e passa da borda da tela.
+const CAMPO_HORA = 'appearance-none [&::-webkit-date-and-time-value]:text-left'
+
 // Formulário de registro manual: sempre com início e fim (docs/regras-de-negocio.md, seção 2).
 export function FormRegistro({
   aberto,
@@ -165,13 +168,13 @@ export function FormRegistro({
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field>
+          <Field className="min-w-0">
             <FieldLabel htmlFor="reg-inicio">Início</FieldLabel>
-            <Input id="reg-inicio" type="time" value={das} onChange={(e) => setDas(e.target.value)} />
+            <Input id="reg-inicio" type="time" className={CAMPO_HORA} value={das} onChange={(e) => setDas(e.target.value)} />
           </Field>
-          <Field>
+          <Field className="min-w-0">
             <FieldLabel htmlFor="reg-fim">Fim</FieldLabel>
-            <Input id="reg-fim" type="time" value={ate} onChange={(e) => setAte(e.target.value)} />
+            <Input id="reg-fim" type="time" className={CAMPO_HORA} value={ate} onChange={(e) => setAte(e.target.value)} />
           </Field>
         </div>
         {duracao !== null && (
