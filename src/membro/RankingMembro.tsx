@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { minhaPosicaoNoRanking, podioDoMes, rankingDosSetores } from '@/compartilhado/api/ranking'
 import { mesDoRanking, rotuloMes, somarMeses } from '@/compartilhado/datas'
+import { temHorasPorSetor } from '@/compartilhado/recursos'
 import { Carregavel, useCarregar } from '@/compartilhado/ui/demo'
 import { ListaPodio } from '@/compartilhado/ui/ListaPodio'
 import { RankingSetores } from '@/compartilhado/ui/RankingSetores'
@@ -78,7 +79,7 @@ function RankingMembro() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Ranking dos setores</CardTitle>
-                  <CardDescription>Média de horas por membro no mês. Quem foi dispensado não entra na conta. Toque num setor para ver as horas de cada membro.</CardDescription>
+                  <CardDescription>Média de horas por membro no mês. Quem foi dispensado não entra na conta.{temHorasPorSetor && ' Toque num setor para ver as horas de cada membro.'}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <RankingSetores key={mes} linhas={setores} meuSetor={eu.setor} mes={mes} />

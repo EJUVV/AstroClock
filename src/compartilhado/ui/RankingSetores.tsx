@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import { horasDosMembrosDoSetor } from '@/compartilhado/api/ranking'
 import { formatarHoras } from '@/compartilhado/datas'
+import { temHorasPorSetor } from '@/compartilhado/recursos'
 import type { LinhaRankingSetor } from '@/compartilhado/tipos'
 import { AvatarMembro } from '@/compartilhado/ui/AvatarMembro'
 import { corDoSetor } from '@/compartilhado/ui/coresSetor'
@@ -14,7 +15,16 @@ import { cn } from '@/compartilhado/ui/utils'
 // Com `mes`, cada setor abre e mostra as horas de cada membro dele no mês (seção 12: qualquer pessoa
 // abre qualquer setor; os dispensados aparecem, sem marca; só nome e horas).
 // Usado no painel do membro, no ranking do RH e na visão geral.
-export function RankingSetores({ linhas, meuSetor, mes }: { linhas: LinhaRankingSetor[]; meuSetor?: string; mes?: string }) {
+export function RankingSetores({
+  linhas,
+  meuSetor,
+  mes: mesPedido,
+}: {
+  linhas: LinhaRankingSetor[]
+  meuSetor?: string
+  mes?: string
+}) {
+  const mes = temHorasPorSetor ? mesPedido : undefined // ainda não está no horas-prod (recursos.ts)
   const [aberto, setAberto] = useState<string | null>(null)
   if (linhas.length === 0) {
     return <p className="py-6 text-center text-sm text-muted-foreground">Ainda não há horas registradas neste mês.</p>
